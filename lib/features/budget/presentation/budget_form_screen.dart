@@ -1,0 +1,182 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/providers/selected_month_provider.dart';
+import '../../../core/widgets/confirm_delete_dialog.dart';
+import '../../../core/widgets/undo_snack_bar.dart';
+import '../data/budget_repository_provider.dart';
+import '../domain/budget.dart';
+import '../domain/budget_exceptions.dart';
+import 'budget_providers.dart';
+import 'widgets/budget_form.dart';
+
+/// Halaman tambah budget ([budgetId] null) atau edit budget.
+///
+/// Budget baru dibuat untuk bulan yang sedang dipilih
+/// (`selectedMonthProvider`).
+class BudgetFormScreen extends ConsumerWidget {
+  const BudgetFormScreen({super.key, this.budgetId, this.preferTotal = false});
+
+  final String? budgetId;
+
+  /// Saat menambah: pilih jenis "Total" lebih dulu.
+  final bool preferTotal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = budgetId;
+    if (id != null) {
+      final budget = ref.watch(budgetProvider(id));
+      return switch (budget) {
+        AsyncValue(hasError: true) => const _Message('Gagal memuat budget'),
+        AsyncValue(hasValue: true, value: null) => const _Message(
+          'Budget tidak ditemukan',
+        ),
+        AsyncValue(value: final Budget b) => _BudgetFormView(
+          initial: b,
+          form: (onSubmit, saving) => BudgetForm(
+            month: b.month,
+            initial: b,
+            onSubmit: onSubmit,
+            isSaving: saving,
+          ),
+        ),
+        _ => const _Message(null),
+      };
+    }
+
+    final month = ref.watch(selectedMonthProvider);
+    final monthly = ref.watch(monthlyBudgetProvider);
+    final categories = ref.watch(budgetCategoryOptionsProvider);
+    if (monthly.hasError || categories.hasError) {
+      return const _Message('Gagal memuat data');
+    }
+    if ((monthly.value, categories.value) case (final m?, final c?)) {
+      final budgeted = m.budgetedCategoryIds;
+      return _BudgetFormView(
+        initial: null,
+        form: (onSubmit, saving) => BudgetForm(
+          month: month,
+          totalAvailable: m.total == null,
+          preferTotal: preferTotal,
+          categoryOptions: [
+            for (final cat in c)
+              if (!budgeted.contains(cat.id))
+                (id: cat.id, name: cat.name, icon: cat.icon),
+          ],
+          onSubmit: onSubmit,
+          isSaving: saving,
+        ),
+      );
+    }
+    return const _Message(null);
+  }
+}
+
+class _BudgetFormView extends ConsumerWidget {
+  const _BudgetFormView({required this.initial, required this.form});
+
+  final Budget? initial;
+  final Widget Function(ValueChanged<BudgetFormResult> onSubmit, bool saving)
+  form;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final editor = ref.watch(budgetEditorProvider);
+    final budget = initial;
+
+    ref.listen(budgetEditorProvider, (_, next) {
+      if (next case AsyncError(:final error)) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(budgetErrorMessage(error))));
+      }
+    });
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(budget == null ? 'Tambah Budget' : 'Edit Budget'),
+        actions: [
+          if (budget != null)
+            IconButton(
+              tooltip: 'Hapus budget',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: editor.isLoading
+                  ? null
+                  : () => _delete(context, ref, budget),
+            ),
+        ],
+      ),
+      body: form((result) => _save(context, ref, result), editor.isLoading),
+    );
+  }
+
+  Future<void> _save(
+    BuildContext context,
+    WidgetRef ref,
+    BudgetFormResult result,
+  ) async {
+    final editor = ref.read(budgetEditorProvider.notifier);
+    final saved = switch (initial) {
+      final b? => await editor.updateAmount(b.id, result.amount),
+      null => await editor.create(
+        BudgetDraft(
+          month: ref.read(selectedMonthProvider),
+          categoryId: result.categoryId,
+          amount: result.amount,
+        ),
+      ),
+    };
+    if (saved && context.mounted) context.pop();
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref, Budget b) async {
+    final editor = ref.read(budgetEditorProvider.notifier);
+    // Disimpan sekarang karena halaman ini sudah ditutup saat undo ditekan.
+    final repository = ref.read(budgetRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+
+    final confirmed = await ConfirmDeleteDialog.show(
+      context,
+      itemName: b.isTotal ? 'Budget total' : 'Budget ${b.categoryName ?? ''}',
+      message: 'Budget ini akan dihapus. Transaksi tidak terpengaruh.',
+    );
+    if (!confirmed) return;
+
+    final deleted = await editor.delete(b.id);
+    if (!deleted || !context.mounted) return;
+    context.pop();
+    showUndoSnackBar(
+      messenger,
+      message: 'Budget dihapus',
+      onUndo: () async {
+        try {
+          await repository.restoreBudget(b.id);
+        } on BudgetException catch (e) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(budgetErrorMessage(e))),
+          );
+        }
+      },
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.text);
+
+  /// `null` berarti masih memuat.
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = this.text;
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: text == null ? const CircularProgressIndicator() : Text(text),
+      ),
+    );
+  }
+}

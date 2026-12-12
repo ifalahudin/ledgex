@@ -1,0 +1,123 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/constants/strings.dart';
+import '../../../core/domain/amount_change.dart';
+import '../../../core/providers/selected_month_provider.dart';
+import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/month_range.dart';
+import '../../../core/widgets/month_navigator.dart';
+import 'home_providers.dart';
+import 'widgets/budget_snapshot_card.dart';
+import 'widgets/category_breakdown_card.dart';
+import 'widgets/net_balance_card.dart';
+import 'widgets/recap_snapshot_card.dart';
+import 'widgets/recent_transactions_card.dart';
+
+/// Beranda: grafik selisih, rincian pengeluaran & pemasukan per kategori
+/// untuk bulan terpilih, dan transaksi terakhir.
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final month = ref.watch(selectedMonthProvider);
+    final monthNotifier = ref.read(selectedMonthProvider.notifier);
+    final summary = ref.watch(monthlySummaryProvider);
+    final recent = ref.watch(recentTransactionsProvider);
+    final budget = ref.watch(homeBudgetProvider);
+    final previous = ref.watch(previousMonthSummaryProvider);
+    final finance = context.financeColors;
+
+    if (summary.hasError || recent.hasError) {
+      return const _Shell(child: Center(child: Text('Gagal memuat data')));
+    }
+    final s = summary.value;
+    final r = recent.value;
+    if (s == null || r == null) {
+      return const _Shell(child: Center(child: CircularProgressIndicator()));
+    }
+
+    return _Shell(
+      child: ListView(
+        // Ruang bawah untuk FAB & floating nav bar (lihat AppShell).
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.paddingOf(context).bottom + 88,
+        ),
+        children: [
+          MonthNavigator(
+            month: month,
+            onPrevious: monthNotifier.previous,
+            onNext: month == MonthRange.current() ? null : monthNotifier.next,
+          ),
+          const SizedBox(height: 4),
+          NetBalanceCard(summary: s),
+          const SizedBox(height: 12),
+          // Kartu budget hanya muncul jika bulan ini punya budget; error /
+          // loading-nya tidak menghalangi isi Beranda yang lain.
+          if (budget.value case final b? when !b.isEmpty) ...[
+            BudgetSnapshotCard(budget: b),
+            const SizedBox(height: 12),
+          ],
+          if (previous.value case final p?)
+            if (AmountChange(current: s.expense, previous: p.expense)
+                case final change when !change.isEmpty) ...[
+              RecapSnapshotCard(
+                change: change,
+                previousLabel: DateFormatter.monthYear(month.previous.start),
+              ),
+              const SizedBox(height: 12),
+            ],
+          CategoryBreakdownCard(
+            title: 'Pengeluaran',
+            totals: s.expenseByCategory,
+            total: s.expense,
+            color: finance.expense,
+            emptyText: 'Belum ada pengeluaran bulan ini.',
+          ),
+          const SizedBox(height: 12),
+          CategoryBreakdownCard(
+            title: 'Pemasukan',
+            totals: s.incomeByCategory,
+            total: s.income,
+            color: finance.income,
+            emptyText: 'Belum ada pemasukan bulan ini.',
+          ),
+          const SizedBox(height: 12),
+          RecentTransactionsCard(transactions: r),
+        ],
+      ),
+    );
+  }
+}
+
+class _Shell extends StatelessWidget {
+  const _Shell({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(AppStrings.appName),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Pengaturan',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push(AppRoutes.settings),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: child,
+    );
+  }
+}
