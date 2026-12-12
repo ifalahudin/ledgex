@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/month_range.dart';
+import '../budget_l10n.dart';
 import '../budget_providers.dart';
 
 /// Tampilan saat bulan terpilih belum punya budget. Menawarkan salin
@@ -23,6 +25,7 @@ class BudgetEmptyState extends ConsumerWidget {
     final theme = Theme.of(context);
     final saving = ref.watch(budgetEditorProvider).isLoading;
     final previous = DateFormatter.monthYear(month.previous.start);
+    final l10n = context.l10n;
 
     return Center(
       child: SingleChildScrollView(
@@ -37,14 +40,13 @@ class BudgetEmptyState extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Belum ada budget di ${DateFormatter.monthYear(month.start)}',
+              l10n.noBudgetIn(DateFormatter.monthYear(month.start)),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.withWeight(FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Tetapkan batas pengeluaran bulan ini, total atau per kategori. '
-              'Sisa budget dihitung otomatis dari pengeluaranmu.',
+              l10n.emptyBudgetBody,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -55,11 +57,11 @@ class BudgetEmptyState extends ConsumerWidget {
               FilledButton.icon(
                 onPressed: saving ? null : () => _copy(context, ref),
                 icon: const Icon(Icons.content_copy),
-                label: Text('Salin dari $previous'),
+                label: Text(l10n.copyFrom(previous)),
               ),
               const SizedBox(height: 8),
               Text(
-                '$previousMonthCount budget di $previous',
+                l10n.budgetsIn(previousMonthCount, previous),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -73,13 +75,14 @@ class BudgetEmptyState extends ConsumerWidget {
 
   Future<void> _copy(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final copied = await ref
         .read(budgetEditorProvider.notifier)
         .copyFromPreviousMonth(month);
     final message = switch (copied) {
-      null => 'Gagal menyalin budget',
-      0 => 'Tidak ada budget yang bisa disalin',
-      final n => '$n budget disalin',
+      null => l10n.copyFailed,
+      0 => l10n.nothingToCopy,
+      final n => l10n.budgetsCopied(n),
     };
     messenger
       ..hideCurrentSnackBar()

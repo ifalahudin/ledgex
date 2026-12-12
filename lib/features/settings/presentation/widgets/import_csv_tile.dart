@@ -1,24 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 import '../../domain/csv_import.dart';
 import '../backup_providers.dart';
+import '../settings_l10n.dart';
 import 'import_preview_dialog.dart';
 
-/// Import/restore transaksi dari file CSV backup Ledgex.
+/// Import/restore akun & transaksi dari file CSV backup Ledgex.
 class ImportCsvTile extends ConsumerWidget {
   const ImportCsvTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final busy = ref.watch(csvImporterProvider).isLoading;
+    final l10n = context.l10n;
 
     return ListTile(
       leading: const Icon(Icons.file_upload_outlined),
-      title: const Text('Import CSV (restore)'),
-      subtitle: const Text(
-        'Dari file hasil Export CSV. Transaksi yang sudah ada dilewati',
-      ),
+      title: Text(l10n.importTitle),
+      subtitle: Text(l10n.importSubtitle),
       trailing: busy
           ? const SizedBox.square(
               dimension: 20,
@@ -32,43 +34,47 @@ class ImportCsvTile extends ConsumerWidget {
 
   Future<void> _import(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     void say(String message) => messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
 
     final importer = ref.read(csvImporterProvider.notifier);
-    final prepared = await importer.prepare();
+    final prepared = await importer.prepare(dialogTitle: l10n.pickBackupFile);
     if (!context.mounted) return;
 
     switch (prepared) {
       case ImportCancelled():
         return;
-      case ImportUnreadable(:final message):
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('File tidak bisa diimport'),
-            content: Text(message),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('OK'),
-              ),
-            ],
-          ),
-        );
-      case ImportReady(:final preview) when preview.total == 0:
-        say('File tidak berisi transaksi');
+      case ImportUnreadable():
+        await _showProblem(context, l10n.fileCannotBeOpened);
+      case ImportInvalid(:final error):
+        await _showProblem(context, l10n.csvError(error));
+      case ImportReady(:final preview) when preview.isEmpty:
+        say(l10n.fileHasNoTransactions);
       case ImportReady(:final preview) when !preview.hasChanges:
-        say('Semua transaksi di file sudah ada');
-      case ImportReady(:final rows, :final preview):
+        say(l10n.allTransactionsExist);
+      case ImportReady(:final backup, :final preview):
         if (!await ImportPreviewDialog.show(context, preview)) return;
-        final done = await importer.apply(rows);
-        say(
-          done == null
-              ? 'Import gagal, tidak ada data yang diubah'
-              : '${done.newCount} transaksi diimport',
-        );
+        final done = await importer.apply(backup);
+        say(done == null ? l10n.importFailed : l10n.imported(done.newCount));
     }
+  }
+
+  Future<void> _showProblem(BuildContext context, String message) {
+    final l10n = context.l10n;
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.importUnreadableTitle),
+        content: Text(message),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.ok),
+          ),
+        ],
+      ),
+    );
   }
 }

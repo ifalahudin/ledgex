@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/domain/budget_progress.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/budget_status_line.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../../../core/widgets/meter_bar.dart';
 import '../../../budget/domain/budget.dart';
+import '../home_l10n.dart';
 
 /// Ringkasan budget di Beranda: budget total + kategori yang hampir habis
 /// atau terlampaui. Hanya tampil jika bulan itu punya budget.
@@ -51,7 +53,7 @@ class BudgetSnapshotCard extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => context.go(AppRoutes.budget),
-                  child: const Text('Lihat'),
+                  child: Text(context.l10n.view),
                 ),
               ],
             ),
@@ -63,7 +65,7 @@ class BudgetSnapshotCard extends StatelessWidget {
                   if (total != null) ...[
                     Text.rich(
                       TextSpan(
-                        text: 'Terpakai ',
+                        text: context.l10n.spentPrefix,
                         children: [
                           TextSpan(
                             text: CurrencyFormatter.rupiah(total.spent),
@@ -72,8 +74,9 @@ class BudgetSnapshotCard extends StatelessWidget {
                             ),
                           ),
                           TextSpan(
-                            text:
-                                ' dari ${CurrencyFormatter.rupiah(total.limit)}',
+                            text: context.l10n.ofAmount(
+                              CurrencyFormatter.rupiah(total.limit),
+                            ),
                           ),
                         ],
                       ),
@@ -118,8 +121,9 @@ class BudgetSnapshotCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          '+${alerts.length - maxAlerts} kategori lain perlu '
-                          'diperhatikan',
+                          context.l10n.moreCategoriesNeedAttention(
+                            alerts.length - maxAlerts,
+                          ),
                           style: muted,
                         ),
                       ),
@@ -127,7 +131,7 @@ class BudgetSnapshotCard extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.only(top: total == null ? 0 : 10),
                       child: Text(
-                        'Semua budget kategori masih aman.',
+                        context.l10n.allCategoryBudgetsSafe,
                         style: muted,
                       ),
                     ),

@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/amount_change_line.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../../../core/widgets/meter_bar.dart';
 import '../../domain/expense_recap.dart';
+import '../recap_l10n.dart';
 import 'recap_legend.dart';
 
 /// Perbandingan per kategori: dua bar (bulan ini & bulan lalu) per baris,
@@ -38,7 +40,7 @@ class RecapCategoryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Per Kategori',
+              context.l10n.recapPerCategory,
               style: theme.textTheme.titleMedium?.withWeight(FontWeight.w600),
             ),
             const SizedBox(height: 8),
@@ -53,7 +55,7 @@ class RecapCategoryCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  'Belum ada pengeluaran di kedua bulan.',
+                  context.l10n.noExpensesBothMonths,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/widgets/amount_text.dart';
+import '../accounts_l10n.dart';
 
 class TotalBalanceCard extends StatelessWidget {
   const TotalBalanceCard({
@@ -18,6 +20,7 @@ class TotalBalanceCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final onCard = scheme.onSecondary;
+    final l10n = context.l10n;
 
     return Card(
       color: scheme.secondary,
@@ -27,7 +30,7 @@ class TotalBalanceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Total Saldo',
+              l10n.totalBalance,
               style: text.labelLarge?.copyWith(color: onCard),
             ),
             const SizedBox(height: 8),
@@ -41,7 +44,7 @@ class TotalBalanceCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '$accountCount akun',
+              l10n.accountCount(accountCount),
               style: text.bodySmall?.copyWith(color: onCard),
             ),
           ],

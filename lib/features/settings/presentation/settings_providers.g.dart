@@ -8,140 +8,205 @@ part of 'settings_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Tema yang dibaca sebelum `runApp` (lihat `main.dart`), dipakai selama
-/// [themePreferenceProvider] belum memuat agar tidak ada kedipan tema.
+/// Pengaturan yang dibaca sebelum `runApp` (lihat `main.dart`), dipakai
+/// selama [preferencesProvider] belum memuat agar tema & bahasa tidak
+/// berkedip dan rute awal (intro atau Beranda) sudah pasti.
+///
+/// `main.dart` **selalu** meng-override provider ini. Nilai bawaan hanya
+/// dipakai jika tidak di-override (test): intro dianggap sudah dilihat.
 
-@ProviderFor(initialThemePreference)
-final initialThemePreferenceProvider = InitialThemePreferenceProvider._();
+@ProviderFor(initialPreferences)
+final initialPreferencesProvider = InitialPreferencesProvider._();
 
-/// Tema yang dibaca sebelum `runApp` (lihat `main.dart`), dipakai selama
-/// [themePreferenceProvider] belum memuat agar tidak ada kedipan tema.
+/// Pengaturan yang dibaca sebelum `runApp` (lihat `main.dart`), dipakai
+/// selama [preferencesProvider] belum memuat agar tema & bahasa tidak
+/// berkedip dan rute awal (intro atau Beranda) sudah pasti.
+///
+/// `main.dart` **selalu** meng-override provider ini. Nilai bawaan hanya
+/// dipakai jika tidak di-override (test): intro dianggap sudah dilihat.
 
-final class InitialThemePreferenceProvider
-    extends
-        $FunctionalProvider<ThemePreference, ThemePreference, ThemePreference>
-    with $Provider<ThemePreference> {
-  /// Tema yang dibaca sebelum `runApp` (lihat `main.dart`), dipakai selama
-  /// [themePreferenceProvider] belum memuat agar tidak ada kedipan tema.
-  InitialThemePreferenceProvider._()
+final class InitialPreferencesProvider
+    extends $FunctionalProvider<AppPreferences, AppPreferences, AppPreferences>
+    with $Provider<AppPreferences> {
+  /// Pengaturan yang dibaca sebelum `runApp` (lihat `main.dart`), dipakai
+  /// selama [preferencesProvider] belum memuat agar tema & bahasa tidak
+  /// berkedip dan rute awal (intro atau Beranda) sudah pasti.
+  ///
+  /// `main.dart` **selalu** meng-override provider ini. Nilai bawaan hanya
+  /// dipakai jika tidak di-override (test): intro dianggap sudah dilihat.
+  InitialPreferencesProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'initialThemePreferenceProvider',
+        name: r'initialPreferencesProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$initialThemePreferenceHash();
+  String debugGetCreateSourceHash() => _$initialPreferencesHash();
 
   @$internal
   @override
-  $ProviderElement<ThemePreference> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<AppPreferences> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  ThemePreference create(Ref ref) {
-    return initialThemePreference(ref);
+  AppPreferences create(Ref ref) {
+    return initialPreferences(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ThemePreference value) {
+  Override overrideWithValue(AppPreferences value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<ThemePreference>(value),
+      providerOverride: $SyncValueProvider<AppPreferences>(value),
     );
   }
 }
 
-String _$initialThemePreferenceHash() =>
-    r'c77daffdf56d3b3b011cdc04430fb630d45878f3';
+String _$initialPreferencesHash() =>
+    r'fb6641d47d2cadcd86d6acee6811cd39cd2f4f40';
 
-@ProviderFor(themePreference)
-final themePreferenceProvider = ThemePreferenceProvider._();
+@ProviderFor(preferences)
+final preferencesProvider = PreferencesProvider._();
 
-final class ThemePreferenceProvider
+final class PreferencesProvider
     extends
         $FunctionalProvider<
-          AsyncValue<ThemePreference>,
-          ThemePreference,
-          Stream<ThemePreference>
+          AsyncValue<AppPreferences>,
+          AppPreferences,
+          Stream<AppPreferences>
         >
-    with $FutureModifier<ThemePreference>, $StreamProvider<ThemePreference> {
-  ThemePreferenceProvider._()
+    with $FutureModifier<AppPreferences>, $StreamProvider<AppPreferences> {
+  PreferencesProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'themePreferenceProvider',
+        name: r'preferencesProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$themePreferenceHash();
+  String debugGetCreateSourceHash() => _$preferencesHash();
 
   @$internal
   @override
-  $StreamProviderElement<ThemePreference> $createElement(
+  $StreamProviderElement<AppPreferences> $createElement(
     $ProviderPointer pointer,
   ) => $StreamProviderElement(pointer);
 
   @override
-  Stream<ThemePreference> create(Ref ref) {
-    return themePreference(ref);
+  Stream<AppPreferences> create(Ref ref) {
+    return preferences(ref);
   }
 }
 
-String _$themePreferenceHash() => r'19d8f4434926e9cdef9871d8ff74873fcf8104f1';
+String _$preferencesHash() => r'23903185480e7f5a0ed45a5a783ae9c104989e4e';
 
-/// Tema yang sedang berlaku (tersimpan, atau nilai awal saat memuat).
+/// Pengaturan yang sedang berlaku (tersimpan, atau nilai awal saat memuat).
 
-@ProviderFor(currentThemePreference)
-final currentThemePreferenceProvider = CurrentThemePreferenceProvider._();
+@ProviderFor(currentPreferences)
+final currentPreferencesProvider = CurrentPreferencesProvider._();
 
-/// Tema yang sedang berlaku (tersimpan, atau nilai awal saat memuat).
+/// Pengaturan yang sedang berlaku (tersimpan, atau nilai awal saat memuat).
 
-final class CurrentThemePreferenceProvider
-    extends
-        $FunctionalProvider<ThemePreference, ThemePreference, ThemePreference>
-    with $Provider<ThemePreference> {
-  /// Tema yang sedang berlaku (tersimpan, atau nilai awal saat memuat).
-  CurrentThemePreferenceProvider._()
+final class CurrentPreferencesProvider
+    extends $FunctionalProvider<AppPreferences, AppPreferences, AppPreferences>
+    with $Provider<AppPreferences> {
+  /// Pengaturan yang sedang berlaku (tersimpan, atau nilai awal saat memuat).
+  CurrentPreferencesProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'currentThemePreferenceProvider',
+        name: r'currentPreferencesProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$currentThemePreferenceHash();
+  String debugGetCreateSourceHash() => _$currentPreferencesHash();
 
   @$internal
   @override
-  $ProviderElement<ThemePreference> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<AppPreferences> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  ThemePreference create(Ref ref) {
-    return currentThemePreference(ref);
+  AppPreferences create(Ref ref) {
+    return currentPreferences(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ThemePreference value) {
+  Override overrideWithValue(AppPreferences value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<ThemePreference>(value),
+      providerOverride: $SyncValueProvider<AppPreferences>(value),
     );
   }
 }
 
-String _$currentThemePreferenceHash() =>
-    r'047c517d349faa3df2250f83028e2ea8380272a2';
+String _$currentPreferencesHash() =>
+    r'97094d52105975c1b389525624e907de8dc29db0';
+
+/// Aksi mengubah pengaturan. Setiap aksi mengembalikan `false` jika gagal
+/// disimpan, supaya UI bisa memberi tahu user (bukan gagal diam-diam).
+
+@ProviderFor(SettingsController)
+final settingsControllerProvider = SettingsControllerProvider._();
+
+/// Aksi mengubah pengaturan. Setiap aksi mengembalikan `false` jika gagal
+/// disimpan, supaya UI bisa memberi tahu user (bukan gagal diam-diam).
+final class SettingsControllerProvider
+    extends $AsyncNotifierProvider<SettingsController, void> {
+  /// Aksi mengubah pengaturan. Setiap aksi mengembalikan `false` jika gagal
+  /// disimpan, supaya UI bisa memberi tahu user (bukan gagal diam-diam).
+  SettingsControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'settingsControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$settingsControllerHash();
+
+  @$internal
+  @override
+  SettingsController create() => SettingsController();
+}
+
+String _$settingsControllerHash() =>
+    r'168355859255a7f885a0c5029f6230c3aa57b6c8';
+
+/// Aksi mengubah pengaturan. Setiap aksi mengembalikan `false` jika gagal
+/// disimpan, supaya UI bisa memberi tahu user (bukan gagal diam-diam).
+
+abstract class _$SettingsController extends $AsyncNotifier<void> {
+  FutureOr<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<void>, void>,
+              AsyncValue<void>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

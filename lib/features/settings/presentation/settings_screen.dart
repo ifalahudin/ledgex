@@ -3,50 +3,72 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/domain/settings_enums.dart';
-import '../data/settings_repository_provider.dart';
+import '../../../core/l10n/app_l10n.dart';
+import 'settings_l10n.dart';
 import 'settings_providers.dart';
 import 'widgets/export_csv_tile.dart';
 import 'widgets/import_csv_tile.dart';
+import 'widgets/language_selector.dart';
 
-/// Halaman Pengaturan: tampilan (mode gelap) dan data (export & import CSV).
+/// Halaman Pengaturan: tampilan (mode gelap, bahasa) dan data
+/// (export & import CSV).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final preference = ref.watch(currentThemePreferenceProvider);
+    final l10n = context.l10n;
+    final preference = ref.watch(currentPreferencesProvider).theme;
     // Saat masih mengikuti sistem, posisi toggle = tema yang tampil.
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pengaturan')),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          const _SectionHeader('Tampilan'),
+          _SectionHeader(l10n.appearanceSection),
           SwitchListTile(
             secondary: Icon(
               isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
             ),
-            title: const Text('Mode gelap'),
+            title: Text(l10n.darkMode),
             subtitle: preference == ThemePreference.system
-                ? const Text('Saat ini mengikuti pengaturan sistem')
+                ? Text(l10n.followsSystem)
                 : null,
             value: isDark,
-            onChanged: (dark) => ref
-                .read(settingsRepositoryProvider)
-                .setThemePreference(
-                  dark ? ThemePreference.dark : ThemePreference.light,
-                ),
+            onChanged: (dark) => _setTheme(context, ref, dark),
+          ),
+          ListTile(
+            leading: const Icon(Icons.translate),
+            title: Text(l10n.languageLabel),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(72, 0, 16, 8),
+            child: LanguageSelector(),
           ),
           const SizedBox(height: 8),
-          const _SectionHeader('Data'),
+          _SectionHeader(l10n.dataSection),
           const ExportCsvTile(),
           const ImportCsvTile(),
         ],
       ),
     );
+  }
+
+  /// Penyimpanan yang gagal diberi tahu ke user, bukan diam-diam diabaikan.
+  Future<void> _setTheme(BuildContext context, WidgetRef ref, bool dark) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failedText = context.l10n.settingsSaveFailed;
+    final saved = await ref
+        .read(settingsControllerProvider.notifier)
+        .setTheme(dark ? ThemePreference.dark : ThemePreference.light);
+    if (!saved) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failedText)));
+    }
   }
 }
 

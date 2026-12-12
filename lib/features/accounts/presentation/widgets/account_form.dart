@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/domain/finance_enums.dart';
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/rupiah_input_formatter.dart';
 import '../../domain/account.dart';
+import '../accounts_l10n.dart';
 import 'account_type_selector.dart';
 
 /// Form isian akun. Tidak menyimpan sendiri; hasilnya dikirim ke [onSubmit].
@@ -71,6 +74,7 @@ class _AccountFormState extends State<AccountForm> {
   @override
   Widget build(BuildContext context) {
     final labelStyle = Theme.of(context).textTheme.titleSmall;
+    final l10n = context.l10n;
 
     return Form(
       key: _formKey,
@@ -83,18 +87,18 @@ class _AccountFormState extends State<AccountForm> {
             maxLength: 50,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Nama akun',
-              hintText: 'Contoh: BCA, GoPay, Dompet',
+            decoration: InputDecoration(
+              labelText: l10n.accountNameLabel,
+              hintText: l10n.accountNameHint,
             ),
             forceErrorText: widget.nameError,
             onChanged: (_) => widget.onNameChanged?.call(),
             validator: (value) => (value == null || value.trim().isEmpty)
-                ? 'Nama akun wajib diisi'
+                ? l10n.accountNameRequired
                 : null,
           ),
           const SizedBox(height: 16),
-          Text('Jenis akun', style: labelStyle),
+          Text(l10n.accountTypeLabel, style: labelStyle),
           const SizedBox(height: 8),
           AccountTypeSelector(
             value: _type,
@@ -105,12 +109,11 @@ class _AccountFormState extends State<AccountForm> {
             controller: _balance,
             keyboardType: const TextInputType.numberWithOptions(signed: true),
             inputFormatters: const [RupiahInputFormatter(allowNegative: true)],
-            decoration: const InputDecoration(
-              labelText: 'Saldo awal',
+            decoration: InputDecoration(
+              labelText: l10n.initialBalanceLabel,
               prefixText: 'Rp ',
               hintText: '0',
-              helperText:
-                  'Awali dengan tanda minus (-) jika saldo berupa utang',
+              helperText: l10n.initialBalanceHelper,
             ),
             onFieldSubmitted: (_) => _submit(),
           ),
@@ -125,7 +128,7 @@ class _AccountFormState extends State<AccountForm> {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Simpan'),
+                : Text(l10n.save),
           ),
         ],
       ),

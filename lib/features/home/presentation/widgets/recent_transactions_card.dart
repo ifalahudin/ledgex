@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 import '../../../../core/widgets/transaction_tile.dart';
 import '../../../transactions/domain/transaction.dart';
+import '../home_l10n.dart';
 
 /// Resume beberapa transaksi terakhir + tautan ke tab Transaksi.
 class RecentTransactionsCard extends StatelessWidget {
@@ -27,7 +30,7 @@ class RecentTransactionsCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Transaksi Terakhir',
+                    context.l10n.recentTransactions,
                     style: theme.textTheme.titleMedium?.withWeight(
                       FontWeight.w600,
                     ),
@@ -35,7 +38,7 @@ class RecentTransactionsCard extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => context.go(AppRoutes.transactions),
-                  child: const Text('Lihat semua'),
+                  child: Text(context.l10n.seeAll),
                 ),
               ],
             ),
@@ -43,8 +46,7 @@ class RecentTransactionsCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(0, 8, 8, 12),
                 child: Text(
-                  'Belum ada transaksi. Buka tab Transaksi lalu tekan "+" '
-                  'untuk mulai mencatat.',
+                  context.l10n.noTransactionsYet,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

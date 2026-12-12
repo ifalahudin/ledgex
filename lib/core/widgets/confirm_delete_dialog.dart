@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_l10n.dart';
+import '../l10n/common_l10n.dart';
+
 /// Dialog konfirmasi hapus: judul `Hapus "<itemName>"?` dengan tombol
 /// Batal / Hapus (merah).
 class ConfirmDeleteDialog extends StatelessWidget {
@@ -28,15 +31,16 @@ class ConfirmDeleteDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return AlertDialog(
       icon: const Icon(Icons.delete_outline),
-      title: Text('Hapus "$itemName"?'),
+      title: Text(l10n.deleteTitle(itemName)),
       content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Batal'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -44,7 +48,7 @@ class ConfirmDeleteDialog extends StatelessWidget {
             foregroundColor: scheme.onError,
           ),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Hapus'),
+          child: Text(l10n.delete),
         ),
       ],
     );

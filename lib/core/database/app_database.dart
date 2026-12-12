@@ -24,8 +24,9 @@ class AppDatabase extends _$AppDatabase {
   /// - v1: akun, kategori, transaksi.
   /// - v2: tabel `budgets`.
   /// - v3: tabel `app_settings` (tema).
+  /// - v4: kolom `language` & `onboarding_completed` di `app_settings`.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +44,13 @@ class AppDatabase extends _$AppDatabase {
       },
       from2To3: (m, schema) async {
         await m.createTable(schema.appSettings);
+      },
+      from3To4: (m, schema) async {
+        await m.addColumn(schema.appSettings, schema.appSettings.language);
+        await m.addColumn(
+          schema.appSettings,
+          schema.appSettings.onboardingCompleted,
+        );
       },
     ),
     beforeOpen: (details) async {

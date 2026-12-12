@@ -109,6 +109,14 @@ class AppSettings extends Table with BaseColumns {
     Constant(ThemePreference.system.name),
   )();
 
+  /// Bahasa UI (sejak skema v4).
+  TextColumn get language =>
+      textEnum<AppLanguage>().withDefault(Constant(AppLanguage.id.name))();
+
+  /// Intro sudah dilihat (sejak skema v4).
+  BoolColumn get onboardingCompleted =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

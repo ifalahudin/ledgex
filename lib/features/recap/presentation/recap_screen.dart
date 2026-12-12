@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/providers/selected_month_provider.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/month_range.dart';
 import '../../../core/widgets/month_navigator.dart';
+import 'recap_l10n.dart';
 import 'recap_providers.dart';
 import 'widgets/recap_category_card.dart';
 import 'widgets/recap_total_card.dart';
@@ -23,10 +25,10 @@ class RecapScreen extends ConsumerWidget {
     final previousLabel = DateFormatter.monthYear(month.previous.start);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Rekap Bulanan')),
+      appBar: AppBar(title: Text(context.l10n.recapTitle)),
       body: switch (recap) {
-        AsyncValue(hasError: true) => const Center(
-          child: Text('Gagal memuat rekap'),
+        AsyncValue(hasError: true) => Center(
+          child: Text(context.l10n.recapLoadError),
         ),
         AsyncValue(:final value?) => ListView(
           padding: EdgeInsets.fromLTRB(

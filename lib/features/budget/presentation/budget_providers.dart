@@ -7,7 +7,6 @@ import '../../categories/data/category_repository_provider.dart';
 import '../../categories/domain/category.dart';
 import '../data/budget_repository_provider.dart';
 import '../domain/budget.dart';
-import '../domain/budget_exceptions.dart';
 import '../domain/budget_repository.dart';
 
 part 'budget_providers.g.dart';
@@ -71,15 +70,3 @@ class BudgetEditor extends _$BudgetEditor {
     return !result.hasError;
   }
 }
-
-/// Pesan error untuk ditampilkan ke user.
-String budgetErrorMessage(Object error) => switch (error) {
-  InvalidBudgetException(:final reason) => switch (reason) {
-    BudgetInvalidReason.nonPositiveAmount => 'Nominal harus lebih dari Rp0',
-    BudgetInvalidReason.categoryUnavailable =>
-      'Kategori sudah dihapus atau bukan kategori pengeluaran',
-  },
-  BudgetAlreadySetException() => 'Budget untuk periode ini sudah ada',
-  BudgetNotFoundException() => 'Budget tidak ditemukan',
-  _ => 'Terjadi kesalahan, silakan coba lagi',
-};

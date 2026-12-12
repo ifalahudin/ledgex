@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/domain/finance_enums.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../domain/category.dart';
+import 'categories_l10n.dart';
 import 'category_providers.dart';
 import 'widgets/category_tile.dart';
 import 'widgets/category_type_selector.dart';
@@ -18,7 +20,7 @@ class CategoriesScreen extends ConsumerWidget {
     final type = ref.watch(selectedCategoryTypeProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kategori')),
+      appBar: AppBar(title: Text(context.l10n.categoriesTitle)),
       body: Column(
         children: [
           Padding(
@@ -43,6 +45,7 @@ class _CategoryList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categories = ref.watch(categoriesProvider(type));
+    final l10n = context.l10n;
 
     return switch (categories.value) {
       final List<Category> list => ListView(
@@ -55,9 +58,9 @@ class _CategoryList extends ConsumerWidget {
         ),
         children: [
           if (list.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: Text('Belum ada kategori')),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Center(child: Text(l10n.noCategories)),
             ),
           for (final category in list)
             CategoryTile(
@@ -66,8 +69,8 @@ class _CategoryList extends ConsumerWidget {
             ),
         ],
       ),
-      null when categories.hasError => const Center(
-        child: Text('Gagal memuat kategori'),
+      null when categories.hasError => Center(
+        child: Text(l10n.categoriesLoadError),
       ),
       null => const Center(child: CircularProgressIndicator()),
     };

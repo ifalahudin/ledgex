@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../../../core/widgets/meter_bar.dart';
 import '../../../transactions/domain/monthly_summary.dart';
+import '../home_l10n.dart';
 
 /// Grafik rincian per kategori: daftar meter (nama, bar, nominal per baris),
 /// urut dari terbesar, satu warna. Maksimal 5 baris; sisanya digabung.
@@ -96,7 +98,7 @@ class _MeterRow extends StatelessWidget {
     final theme = Theme.of(context);
     final fraction = sum == 0 ? 0.0 : total.amount / sum;
     final name = total.isOther
-        ? 'Kategori lain (${total.otherCount})'
+        ? context.l10n.otherCategories(total.otherCount)
         : total.name;
 
     return Row(

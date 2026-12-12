@@ -19,8 +19,10 @@ mixin _$ImportPreview {
  int get total;/// Transaksi yang akan ditambahkan.
  int get newCount;/// Transaksi yang dilewati karena `id`-nya sudah ada di database
 /// (termasuk yang pernah dihapus) atau muncul dua kali di file.
- int get duplicateCount;/// Nama akun yang belum ada dan akan dibuat (saldo awal Rp0).
- List<String> get newAccounts;/// Kategori yang belum ada dan akan dibuat (ikon "Lainnya").
+ int get duplicateCount;/// Jumlah baris saldo awal akun di file (0 untuk file v1).
+ int get accountRows;/// Akun yang belum ada dan akan dibuat. Saldo awal & jenisnya diambil
+/// dari baris `saldo_awal`; jika tidak ada, jenis "Lainnya" dan Rp0.
+ List<NewAccount> get newAccounts;/// Kategori yang belum ada dan akan dibuat (ikon "Lainnya").
  List<NewCategory> get newCategories;
 /// Create a copy of ImportPreview
 /// with the given fields replaced by the non-null parameter values.
@@ -33,20 +35,20 @@ $ImportPreviewCopyWith<ImportPreview> get copyWith => _$ImportPreviewCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ImportPreview;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImportPreview&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.newCount, _this.newCount) || other.newCount == _this.newCount)&&(identical(other.duplicateCount, _this.duplicateCount) || other.duplicateCount == _this.duplicateCount)&&const DeepCollectionEquality().equals(other.newAccounts, _this.newAccounts)&&const DeepCollectionEquality().equals(other.newCategories, _this.newCategories));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImportPreview&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.newCount, _this.newCount) || other.newCount == _this.newCount)&&(identical(other.duplicateCount, _this.duplicateCount) || other.duplicateCount == _this.duplicateCount)&&(identical(other.accountRows, _this.accountRows) || other.accountRows == _this.accountRows)&&const DeepCollectionEquality().equals(other.newAccounts, _this.newAccounts)&&const DeepCollectionEquality().equals(other.newCategories, _this.newCategories));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ImportPreview;
-  return Object.hash(runtimeType,_this.total,_this.newCount,_this.duplicateCount,const DeepCollectionEquality().hash(_this.newAccounts),const DeepCollectionEquality().hash(_this.newCategories));
+  return Object.hash(runtimeType,_this.total,_this.newCount,_this.duplicateCount,_this.accountRows,const DeepCollectionEquality().hash(_this.newAccounts),const DeepCollectionEquality().hash(_this.newCategories));
 }
 
 @override
 String toString() {
   final _this = this as ImportPreview;
-  return 'ImportPreview(total: ${_this.total}, newCount: ${_this.newCount}, duplicateCount: ${_this.duplicateCount}, newAccounts: ${_this.newAccounts}, newCategories: ${_this.newCategories})';
+  return 'ImportPreview(total: ${_this.total}, newCount: ${_this.newCount}, duplicateCount: ${_this.duplicateCount}, accountRows: ${_this.accountRows}, newAccounts: ${_this.newAccounts}, newCategories: ${_this.newCategories})';
 }
 
 
@@ -57,7 +59,7 @@ abstract mixin class $ImportPreviewCopyWith<$Res>  {
   factory $ImportPreviewCopyWith(ImportPreview value, $Res Function(ImportPreview) _then) = _$ImportPreviewCopyWithImpl;
 @useResult
 $Res call({
- int total, int newCount, int duplicateCount, List<String> newAccounts, List<NewCategory> newCategories
+ int total, int newCount, int duplicateCount, int accountRows, List<NewAccount> newAccounts, List<NewCategory> newCategories
 });
 
 
@@ -74,13 +76,14 @@ class _$ImportPreviewCopyWithImpl<$Res>
 
 /// Create a copy of ImportPreview
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? total = null,Object? newCount = null,Object? duplicateCount = null,Object? newAccounts = null,Object? newCategories = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? total = null,Object? newCount = null,Object? duplicateCount = null,Object? accountRows = null,Object? newAccounts = null,Object? newCategories = null,}) {
   return _then(ImportPreview(
 total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,newCount: null == newCount ? _self.newCount : newCount // ignore: cast_nullable_to_non_nullable
 as int,duplicateCount: null == duplicateCount ? _self.duplicateCount : duplicateCount // ignore: cast_nullable_to_non_nullable
+as int,accountRows: null == accountRows ? _self.accountRows : accountRows // ignore: cast_nullable_to_non_nullable
 as int,newAccounts: null == newAccounts ? _self.newAccounts : newAccounts // ignore: cast_nullable_to_non_nullable
-as List<String>,newCategories: null == newCategories ? _self.newCategories : newCategories // ignore: cast_nullable_to_non_nullable
+as List<NewAccount>,newCategories: null == newCategories ? _self.newCategories : newCategories // ignore: cast_nullable_to_non_nullable
 as List<NewCategory>,
   ));
 }
@@ -166,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int total,  int newCount,  int duplicateCount,  List<String> newAccounts,  List<NewCategory> newCategories)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int total,  int newCount,  int duplicateCount,  int accountRows,  List<NewAccount> newAccounts,  List<NewCategory> newCategories)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ImportPreview() when $default != null:
-return $default(_that.total,_that.newCount,_that.duplicateCount,_that.newAccounts,_that.newCategories);case _:
+return $default(_that.total,_that.newCount,_that.duplicateCount,_that.accountRows,_that.newAccounts,_that.newCategories);case _:
   return orElse();
 
 }
@@ -187,10 +190,10 @@ return $default(_that.total,_that.newCount,_that.duplicateCount,_that.newAccount
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int total,  int newCount,  int duplicateCount,  List<String> newAccounts,  List<NewCategory> newCategories)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int total,  int newCount,  int duplicateCount,  int accountRows,  List<NewAccount> newAccounts,  List<NewCategory> newCategories)  $default,) {final _that = this;
 switch (_that) {
 case _ImportPreview():
-return $default(_that.total,_that.newCount,_that.duplicateCount,_that.newAccounts,_that.newCategories);case _:
+return $default(_that.total,_that.newCount,_that.duplicateCount,_that.accountRows,_that.newAccounts,_that.newCategories);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +210,10 @@ return $default(_that.total,_that.newCount,_that.duplicateCount,_that.newAccount
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int total,  int newCount,  int duplicateCount,  List<String> newAccounts,  List<NewCategory> newCategories)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int total,  int newCount,  int duplicateCount,  int accountRows,  List<NewAccount> newAccounts,  List<NewCategory> newCategories)?  $default,) {final _that = this;
 switch (_that) {
 case _ImportPreview() when $default != null:
-return $default(_that.total,_that.newCount,_that.duplicateCount,_that.newAccounts,_that.newCategories);case _:
+return $default(_that.total,_that.newCount,_that.duplicateCount,_that.accountRows,_that.newAccounts,_that.newCategories);case _:
   return null;
 
 }
@@ -222,7 +225,7 @@ return $default(_that.total,_that.newCount,_that.duplicateCount,_that.newAccount
 
 
 class _ImportPreview extends ImportPreview {
-  const _ImportPreview({required this.total, required this.newCount, required this.duplicateCount,  List<String> newAccounts = const <String>[],  List<NewCategory> newCategories = const <NewCategory>[]}): _newAccounts = newAccounts,_newCategories = newCategories,super._();
+  const _ImportPreview({required this.total, required this.newCount, required this.duplicateCount, this.accountRows = 0,  List<NewAccount> newAccounts = const <NewAccount>[],  List<NewCategory> newCategories = const <NewCategory>[]}): _newAccounts = newAccounts,_newCategories = newCategories,super._();
   
 
 /// Jumlah baris transaksi di file.
@@ -232,10 +235,14 @@ class _ImportPreview extends ImportPreview {
 /// Transaksi yang dilewati karena `id`-nya sudah ada di database
 /// (termasuk yang pernah dihapus) atau muncul dua kali di file.
 @override final  int duplicateCount;
-/// Nama akun yang belum ada dan akan dibuat (saldo awal Rp0).
- final  List<String> _newAccounts;
-/// Nama akun yang belum ada dan akan dibuat (saldo awal Rp0).
-@override@JsonKey() List<String> get newAccounts {
+/// Jumlah baris saldo awal akun di file (0 untuk file v1).
+@override@JsonKey() final  int accountRows;
+/// Akun yang belum ada dan akan dibuat. Saldo awal & jenisnya diambil
+/// dari baris `saldo_awal`; jika tidak ada, jenis "Lainnya" dan Rp0.
+ final  List<NewAccount> _newAccounts;
+/// Akun yang belum ada dan akan dibuat. Saldo awal & jenisnya diambil
+/// dari baris `saldo_awal`; jika tidak ada, jenis "Lainnya" dan Rp0.
+@override@JsonKey() List<NewAccount> get newAccounts {
   if (_newAccounts is EqualUnmodifiableListView) return _newAccounts;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_newAccounts);
@@ -261,18 +268,18 @@ _$ImportPreviewCopyWith<_ImportPreview> get copyWith => __$ImportPreviewCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImportPreview&&(identical(other.total, total) || other.total == total)&&(identical(other.newCount, newCount) || other.newCount == newCount)&&(identical(other.duplicateCount, duplicateCount) || other.duplicateCount == duplicateCount)&&const DeepCollectionEquality().equals(other.newAccounts, _newAccounts)&&const DeepCollectionEquality().equals(other.newCategories, _newCategories));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImportPreview&&(identical(other.total, total) || other.total == total)&&(identical(other.newCount, newCount) || other.newCount == newCount)&&(identical(other.duplicateCount, duplicateCount) || other.duplicateCount == duplicateCount)&&(identical(other.accountRows, accountRows) || other.accountRows == accountRows)&&const DeepCollectionEquality().equals(other.newAccounts, _newAccounts)&&const DeepCollectionEquality().equals(other.newCategories, _newCategories));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,total,newCount,duplicateCount,const DeepCollectionEquality().hash(_newAccounts),const DeepCollectionEquality().hash(_newCategories));
+    return Object.hash(runtimeType,total,newCount,duplicateCount,accountRows,const DeepCollectionEquality().hash(_newAccounts),const DeepCollectionEquality().hash(_newCategories));
 }
 
 @override
 String toString() {
-    return 'ImportPreview(total: $total, newCount: $newCount, duplicateCount: $duplicateCount, newAccounts: $newAccounts, newCategories: $newCategories)';
+    return 'ImportPreview(total: $total, newCount: $newCount, duplicateCount: $duplicateCount, accountRows: $accountRows, newAccounts: $newAccounts, newCategories: $newCategories)';
 }
 
 
@@ -283,7 +290,7 @@ abstract mixin class _$ImportPreviewCopyWith<$Res> implements $ImportPreviewCopy
   factory _$ImportPreviewCopyWith(_ImportPreview value, $Res Function(_ImportPreview) _then) = __$ImportPreviewCopyWithImpl;
 @override @useResult
 $Res call({
- int total, int newCount, int duplicateCount, List<String> newAccounts, List<NewCategory> newCategories
+ int total, int newCount, int duplicateCount, int accountRows, List<NewAccount> newAccounts, List<NewCategory> newCategories
 });
 
 
@@ -300,13 +307,14 @@ class __$ImportPreviewCopyWithImpl<$Res>
 
 /// Create a copy of ImportPreview
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? total = null,Object? newCount = null,Object? duplicateCount = null,Object? newAccounts = null,Object? newCategories = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? total = null,Object? newCount = null,Object? duplicateCount = null,Object? accountRows = null,Object? newAccounts = null,Object? newCategories = null,}) {
   return _then(_ImportPreview(
 total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,newCount: null == newCount ? _self.newCount : newCount // ignore: cast_nullable_to_non_nullable
 as int,duplicateCount: null == duplicateCount ? _self.duplicateCount : duplicateCount // ignore: cast_nullable_to_non_nullable
+as int,accountRows: null == accountRows ? _self.accountRows : accountRows // ignore: cast_nullable_to_non_nullable
 as int,newAccounts: null == newAccounts ? _self._newAccounts : newAccounts // ignore: cast_nullable_to_non_nullable
-as List<String>,newCategories: null == newCategories ? _self._newCategories : newCategories // ignore: cast_nullable_to_non_nullable
+as List<NewAccount>,newCategories: null == newCategories ? _self._newCategories : newCategories // ignore: cast_nullable_to_non_nullable
 as List<NewCategory>,
   ));
 }

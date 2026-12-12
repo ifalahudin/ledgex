@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/month_range.dart';
@@ -7,6 +9,7 @@ import '../../../../core/utils/rupiah_input_formatter.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../../../core/widgets/category_picker.dart';
 import '../../domain/budget.dart';
+import '../budget_l10n.dart';
 
 /// Hasil isian [BudgetForm]. [categoryId] null = budget total.
 typedef BudgetFormResult = ({String? categoryId, int amount});
@@ -94,6 +97,7 @@ class _BudgetFormState extends State<BudgetForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Form(
       key: _formKey,
@@ -101,14 +105,14 @@ class _BudgetFormState extends State<BudgetForm> {
         padding: const EdgeInsets.all(16),
         children: [
           InputDecorator(
-            decoration: const InputDecoration(
-              labelText: 'Bulan',
-              prefixIcon: Icon(Icons.calendar_month_outlined),
+            decoration: InputDecoration(
+              labelText: l10n.monthLabel,
+              prefixIcon: const Icon(Icons.calendar_month_outlined),
             ),
             child: Text(DateFormatter.monthYear(widget.month.start)),
           ),
           const SizedBox(height: 16),
-          if (_isNew) ..._kindChooser(theme) else _fixedKind(),
+          if (_isNew) ..._kindChooser(theme, l10n) else _fixedKind(l10n),
           const SizedBox(height: 16),
           TextFormField(
             controller: _amount,
@@ -116,14 +120,14 @@ class _BudgetFormState extends State<BudgetForm> {
             keyboardType: TextInputType.number,
             inputFormatters: [const RupiahInputFormatter()],
             style: theme.textTheme.headlineSmall,
-            decoration: const InputDecoration(
-              labelText: 'Batas pengeluaran',
+            decoration: InputDecoration(
+              labelText: l10n.spendingLimit,
               prefixText: 'Rp ',
             ),
             validator: (value) {
               final amount = RupiahInputFormatter.parse(value ?? '');
               if (amount == null || amount <= 0) {
-                return 'Batas pengeluaran wajib diisi';
+                return l10n.spendingLimitRequired;
               }
               return null;
             },
@@ -131,19 +135,18 @@ class _BudgetFormState extends State<BudgetForm> {
           const SizedBox(height: 24),
           FilledButton(
             onPressed: widget.isSaving || _nothingToAdd ? null : _submit,
-            child: const Text('Simpan'),
+            child: Text(l10n.save),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> _kindChooser(ThemeData theme) {
+  List<Widget> _kindChooser(ThemeData theme, AppL10n l10n) {
     if (_nothingToAdd) {
       return [
         Text(
-          'Bulan ini sudah punya budget total dan semua kategori pengeluaran '
-          'sudah punya budget. Ubah budget yang ada dari halaman Budget.',
+          l10n.nothingToAdd,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -155,12 +158,12 @@ class _BudgetFormState extends State<BudgetForm> {
         segments: [
           ButtonSegment(
             value: true,
-            label: const Text('Total'),
+            label: Text(l10n.kindTotal),
             enabled: widget.totalAvailable,
           ),
           ButtonSegment(
             value: false,
-            label: const Text('Per kategori'),
+            label: Text(l10n.kindPerCategory),
             enabled: widget.categoryOptions.isNotEmpty,
           ),
         ],
@@ -170,35 +173,33 @@ class _BudgetFormState extends State<BudgetForm> {
       ),
       const SizedBox(height: 8),
       Text(
-        _isTotal
-            ? 'Batas untuk semua pengeluaran bulan ini.'
-            : 'Batas untuk satu kategori pengeluaran.',
+        _isTotal ? l10n.kindTotalHint : l10n.kindCategoryHint,
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
       if (!_isTotal) ...[
         const SizedBox(height: 16),
-        Text('Kategori', style: theme.textTheme.titleSmall),
+        Text(l10n.budgetCategoryLabel, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         CategoryPicker(
           options: widget.categoryOptions,
           selectedId: _categoryId,
           onChanged: (id) => setState(() => _categoryId = id),
           errorText: _submitted && _categoryId == null
-              ? 'Pilih kategori dulu'
+              ? l10n.pickCategory
               : null,
         ),
       ],
     ];
   }
 
-  Widget _fixedKind() {
+  Widget _fixedKind(AppL10n l10n) {
     final initial = widget.initial;
     final isTotal = initial == null || initial.isTotal;
     return InputDecorator(
       decoration: InputDecoration(
-        labelText: 'Budget untuk',
+        labelText: l10n.budgetFor,
         prefixIcon: isTotal
             ? const Icon(Icons.savings_outlined)
             : Padding(
@@ -211,7 +212,7 @@ class _BudgetFormState extends State<BudgetForm> {
         suffixIcon: const Icon(Icons.lock_outline),
       ),
       child: Text(
-        isTotal ? 'Semua pengeluaran (total)' : (initial.categoryName ?? '-'),
+        isTotal ? l10n.allExpensesTotal : (initial.categoryName ?? '-'),
       ),
     );
   }

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/domain/finance_enums.dart';
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 import '../account_type_ui.dart';
 
 class AccountTypeSelector extends StatelessWidget {
@@ -22,7 +24,7 @@ class AccountTypeSelector extends StatelessWidget {
         for (final type in AccountType.values)
           ChoiceChip(
             avatar: Icon(type.icon),
-            label: Text(type.label),
+            label: Text(context.l10n.accountType(type)),
             selected: type == value,
             showCheckmark: false,
             onSelected: (_) => onChanged(type),

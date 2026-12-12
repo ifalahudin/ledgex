@@ -3,12 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/finance_enums.dart';
+import '../../../core/l10n/app_l10n.dart';
+import '../../../core/l10n/common_l10n.dart';
 import '../../../core/widgets/confirm_delete_dialog.dart';
 import '../../../core/widgets/undo_snack_bar.dart';
 import '../data/transaction_repository_provider.dart';
 import '../domain/transaction.dart';
 import '../domain/transaction_exceptions.dart';
 import 'transaction_providers.dart';
+import 'transactions_l10n.dart';
 import 'widgets/transaction_form.dart';
 
 /// Halaman tambah transaksi ([transactionId] null) atau edit transaksi.
@@ -30,14 +33,15 @@ class TransactionFormScreen extends ConsumerWidget {
     final existing = id == null ? null : ref.watch(transactionProvider(id));
 
     final loaded = [accounts, expense, income, ?existing];
+    final l10n = context.l10n;
     if (loaded.any((a) => a.hasError)) {
-      return const _Message('Gagal memuat data');
+      return _Message(l10n.loadError);
     }
     if (loaded.any((a) => !a.hasValue)) return const _Message(null);
 
     final details = existing?.value;
     if (id != null && details == null) {
-      return const _Message('Transaksi tidak ditemukan');
+      return _Message(l10n.transactionNotFound);
     }
 
     return _TransactionFormView(
@@ -65,26 +69,27 @@ class _TransactionFormView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final editor = ref.watch(transactionEditorProvider);
     final transaction = initial;
+    final l10n = context.l10n;
 
     ref.listen(transactionEditorProvider, (_, next) {
       if (next case AsyncError(:final error)) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(transactionErrorMessage(error))),
-          );
+          ..showSnackBar(SnackBar(content: Text(l10n.transactionError(error))));
       }
     });
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          transaction == null ? 'Tambah Transaksi' : 'Edit Transaksi',
+          transaction == null
+              ? l10n.addTransactionTitle
+              : l10n.editTransactionTitle,
         ),
         actions: [
           if (transaction != null)
             IconButton(
-              tooltip: 'Hapus transaksi',
+              tooltip: l10n.deleteTransactionTooltip,
               icon: const Icon(Icons.delete_outline),
               onPressed: editor.isLoading
                   ? null
@@ -116,14 +121,15 @@ class _TransactionFormView extends ConsumerWidget {
     // Disimpan sekarang karena halaman ini sudah ditutup saat undo ditekan.
     final repository = ref.read(transactionRepositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final name = transaction.type == TransactionType.transfer
         ? 'Transfer'
-        : (transaction.categoryName ?? 'Transaksi');
+        : (transaction.categoryName ?? l10n.transactionFallbackName);
 
     final confirmed = await ConfirmDeleteDialog.show(
       context,
       itemName: name,
-      message: 'Transaksi ini akan dihapus dan saldo akun ikut menyesuaikan.',
+      message: l10n.transactionDeleteMessage,
     );
     if (!confirmed) return;
 
@@ -132,13 +138,14 @@ class _TransactionFormView extends ConsumerWidget {
     context.pop();
     showUndoSnackBar(
       messenger,
-      message: 'Transaksi dihapus',
+      message: l10n.transactionDeleted,
+      label: l10n.undo,
       onUndo: () async {
         try {
           await repository.restoreTransaction(transaction.id);
         } on TransactionException catch (e) {
           messenger.showSnackBar(
-            SnackBar(content: Text(transactionErrorMessage(e))),
+            SnackBar(content: Text(l10n.transactionError(e))),
           );
         }
       },

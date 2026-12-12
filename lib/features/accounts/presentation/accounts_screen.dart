@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../domain/account.dart';
 import 'account_providers.dart';
+import 'accounts_l10n.dart';
 import 'widgets/account_tile.dart';
 import 'widgets/total_balance_card.dart';
 
@@ -15,13 +17,14 @@ class AccountsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Akun')),
+      appBar: AppBar(title: Text(l10n.accountsTitle)),
       body: switch (accounts.value) {
         final List<Account> value => _AccountList(accounts: value),
-        null when accounts.hasError => const Center(
-          child: Text('Gagal memuat daftar akun'),
+        null when accounts.hasError => Center(
+          child: Text(l10n.accountsLoadError),
         ),
         null => const Center(child: CircularProgressIndicator()),
       },
@@ -36,6 +39,7 @@ class _AccountList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListView(
       // Ruang ekstra di bawah agar item terakhir tidak tertutup FAB dan
       // floating nav bar (tingginya sudah masuk ke padding.bottom).
@@ -51,12 +55,15 @@ class _AccountList extends StatelessWidget {
           accountCount: accounts.length,
         ),
         const SizedBox(height: 24),
-        Text('Daftar Akun', style: Theme.of(context).textTheme.titleSmall),
+        Text(
+          l10n.accountListHeader,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         const SizedBox(height: 8),
         if (accounts.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: Text('Belum ada akun')),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Center(child: Text(l10n.noAccounts)),
           ),
         for (final account in accounts)
           AccountTile(

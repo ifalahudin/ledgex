@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/budget_status_line.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../../../core/widgets/meter_bar.dart';
 import '../../domain/budget.dart';
+import '../budget_l10n.dart';
 
 /// Satu budget kategori: nama, terpakai/batas, progress bar, dan status.
 class BudgetCategoryTile extends StatelessWidget {
@@ -19,6 +22,7 @@ class BudgetCategoryTile extends StatelessWidget {
     final theme = Theme.of(context);
     final progress = budget.progress;
     final name = budget.categoryName ?? '-';
+    final l10n = context.l10n;
 
     return InkWell(
       onTap: onTap,
@@ -46,15 +50,16 @@ class BudgetCategoryTile extends StatelessWidget {
                             children: [
                               Text(
                                 budget.categoryDeleted
-                                    ? '$name (dihapus)'
+                                    ? '$name ${l10n.deletedSuffix}'
                                     : name,
                                 style: theme.textTheme.bodyLarge,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                'Budget '
-                                '${CurrencyFormatter.rupiah(budget.limit)}',
+                                l10n.budgetLimit(
+                                  CurrencyFormatter.rupiah(budget.limit),
+                                ),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),

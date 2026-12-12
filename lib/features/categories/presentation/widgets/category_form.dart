@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/domain/finance_enums.dart';
-import '../../../../core/utils/finance_labels.dart';
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../domain/category.dart';
+import '../categories_l10n.dart';
 import 'category_type_selector.dart';
 import 'icon_picker.dart';
 
@@ -65,6 +67,7 @@ class _CategoryFormState extends State<CategoryForm> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final labelStyle = theme.textTheme.titleSmall;
+    final l10n = context.l10n;
 
     return Form(
       key: _formKey,
@@ -78,30 +81,30 @@ class _CategoryFormState extends State<CategoryForm> {
             autofocus: !_isEditing,
             maxLength: 50,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Nama kategori',
-              hintText: 'Contoh: Kopi, Parkir, Freelance',
+            decoration: InputDecoration(
+              labelText: l10n.categoryNameLabel,
+              hintText: l10n.categoryNameHint,
             ),
             forceErrorText: widget.nameError,
             onChanged: (_) => widget.onNameChanged?.call(),
             onFieldSubmitted: (_) => _submit(),
             validator: (value) => (value == null || value.trim().isEmpty)
-                ? 'Nama kategori wajib diisi'
+                ? l10n.categoryNameRequired
                 : null,
           ),
           const SizedBox(height: 16),
           if (_isEditing)
             // Jenis tidak bisa diubah: tampilkan sebagai teks read-only.
             InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Jenis',
-                helperText: 'Jenis kategori tidak bisa diubah setelah dibuat.',
-                prefixIcon: Icon(Icons.lock_outline),
+              decoration: InputDecoration(
+                labelText: l10n.categoryTypeLabel,
+                helperText: l10n.categoryTypeLocked,
+                prefixIcon: const Icon(Icons.lock_outline),
               ),
-              child: Text(_type.label),
+              child: Text(l10n.categoryType(_type)),
             )
           else ...[
-            Text('Jenis', style: labelStyle),
+            Text(l10n.categoryTypeLabel, style: labelStyle),
             const SizedBox(height: 8),
             CategoryTypeSelector(
               value: _type,
@@ -109,7 +112,7 @@ class _CategoryFormState extends State<CategoryForm> {
             ),
           ],
           const SizedBox(height: 24),
-          Text('Ikon', style: labelStyle),
+          Text(l10n.categoryIconLabel, style: labelStyle),
           const SizedBox(height: 12),
           IconPicker(
             value: _icon,
@@ -126,7 +129,7 @@ class _CategoryFormState extends State<CategoryForm> {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Simpan'),
+                : Text(l10n.save),
           ),
         ],
       ),

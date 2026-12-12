@@ -8,7 +8,6 @@ import '../../categories/data/category_repository_provider.dart';
 import '../../categories/domain/category.dart';
 import '../data/transaction_repository_provider.dart';
 import '../domain/transaction.dart';
-import '../domain/transaction_exceptions.dart';
 import '../domain/transaction_repository.dart';
 
 part 'transaction_providers.g.dart';
@@ -68,21 +67,3 @@ class TransactionEditor extends _$TransactionEditor {
     return !result.hasError;
   }
 }
-
-/// Pesan error untuk ditampilkan ke user.
-String transactionErrorMessage(Object error) => switch (error) {
-  InvalidTransactionException(:final reason) => switch (reason) {
-    TransactionInvalidReason.nonPositiveAmount =>
-      'Nominal harus lebih dari Rp0',
-    TransactionInvalidReason.missingCategory => 'Pilih kategori dulu',
-    TransactionInvalidReason.missingDestination => 'Pilih akun tujuan',
-    TransactionInvalidReason.sameAccount =>
-      'Akun asal dan tujuan tidak boleh sama',
-    TransactionInvalidReason.accountUnavailable =>
-      'Akun sudah dihapus, pilih akun lain',
-    TransactionInvalidReason.categoryUnavailable =>
-      'Kategori sudah dihapus atau tidak cocok, pilih kategori lain',
-  },
-  TransactionNotFoundException() => 'Transaksi tidak ditemukan',
-  _ => 'Terjadi kesalahan, silakan coba lagi',
-};

@@ -10,17 +10,19 @@ import 'features/settings/presentation/settings_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('id_ID');
+  // Semua locale: nama bulan/hari untuk bahasa Indonesia & Inggris.
+  await initializeDateFormatting();
 
-  // Tema dibaca sebelum frame pertama agar tidak berkedip terang → gelap.
+  // Pengaturan dibaca sebelum frame pertama: tema & bahasa tidak berkedip,
+  // dan rute awal (intro atau Beranda) sudah pasti.
   final db = AppDatabase();
-  final theme = await DriftSettingsRepository(db).readThemePreference();
+  final preferences = await DriftSettingsRepository(db).readPreferences();
 
   runApp(
     ProviderScope(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
-        initialThemePreferenceProvider.overrideWithValue(theme),
+        initialPreferencesProvider.overrideWithValue(preferences),
       ],
       child: const LedgexApp(),
     ),

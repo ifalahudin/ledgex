@@ -3,7 +3,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/domain/finance_enums.dart';
 import '../data/category_repository_provider.dart';
 import '../domain/category.dart';
-import '../domain/category_exceptions.dart';
 import '../domain/category_repository.dart';
 
 part 'category_providers.g.dart';
@@ -69,11 +68,3 @@ class CategoryEditor extends _$CategoryEditor {
     if (state.hasError) state = const AsyncData(null);
   }
 }
-
-/// Pesan error untuk ditampilkan ke user.
-String categoryErrorMessage(Object error) => switch (error) {
-  CategoryNameTakenException() => 'Nama kategori sudah dipakai',
-  LastCategoryException() => 'Minimal harus ada satu kategori untuk jenis ini, kategori tidak bisa dihapus',
-  CategoryNotFoundException() => 'Kategori tidak ditemukan',
-  _ => 'Terjadi kesalahan, silakan coba lagi',
-};

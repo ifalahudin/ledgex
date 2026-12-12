@@ -42,7 +42,10 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           backupDirectoryProvider.overrideWithValue(() async => dir),
-          shareBackupFileProvider.overrideWithValue((file) async {
+          shareBackupFileProvider.overrideWithValue((
+            file, {
+            required subject,
+          }) async {
             shared.add(file);
           }),
         ],
@@ -95,9 +98,13 @@ void main() {
 
     final bytes = File(file.path).readAsBytesSync();
     expect(bytes.take(3), [0xEF, 0xBB, 0xBF]); // UTF-8 BOM
-    final rows = TransactionCsv.decode(utf8.decode(bytes));
-    expect(rows.map((r) => r.amount), [15000, 27500]);
-    expect(rows.first.accountName, 'Tunai');
+    final backup = TransactionCsv.decode(utf8.decode(bytes));
+    expect(backup.transactions.map((r) => r.amount), [15000, 27500]);
+    expect(backup.transactions.first.accountName, 'Tunai');
+    // v2: saldo awal setiap akun ikut tersimpan.
+    expect(backup.accounts.map((a) => (a.name, a.initialBalance)), [
+      ('Tunai', 0),
+    ]);
 
     await tearDownApp(tester);
   });

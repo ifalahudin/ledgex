@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/ring_meter.dart';
 import '../../../transactions/domain/monthly_summary.dart';
+import '../home_l10n.dart';
 
 /// Grafik selisih: cincin menunjukkan porsi pemasukan yang sudah terpakai
 /// untuk pengeluaran; selisih (pemasukan − pengeluaran) di tengahnya.
@@ -27,23 +29,15 @@ class NetBalanceCard extends StatelessWidget {
       final r => r,
     };
 
+    final l10n = context.l10n;
     final (IconData icon, String caption) = switch (ratio) {
-      _ when summary.isEmpty => (
-        Icons.info_outline,
-        'Belum ada pemasukan atau pengeluaran bulan ini.',
-      ),
-      null => (
-        Icons.warning_amber_rounded,
-        'Belum ada pemasukan bulan ini, semua pengeluaran jadi defisit.',
-      ),
+      _ when summary.isEmpty => (Icons.info_outline, l10n.nothingThisMonth),
+      null => (Icons.warning_amber_rounded, l10n.noIncomeAllDeficit),
       final r when r > 1 => (
         Icons.warning_amber_rounded,
-        'Pengeluaran melebihi pemasukan ${_percent(r - 1)}.',
+        l10n.expensesExceedIncome(_percent(r - 1)),
       ),
-      final r => (
-        Icons.pie_chart_outline,
-        '${_percent(r)} pemasukan sudah terpakai.',
-      ),
+      final r => (Icons.pie_chart_outline, l10n.incomeUsed(_percent(r))),
     };
 
     return Card(
@@ -54,7 +48,7 @@ class NetBalanceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Selisih Bulan Ini',
+              l10n.netThisMonth,
               style: theme.textTheme.titleMedium?.withWeight(FontWeight.w600),
             ),
             const SizedBox(height: 16),
@@ -67,7 +61,7 @@ class NetBalanceCard extends StatelessWidget {
                   child: FittedBox(
                     child: Column(
                       children: [
-                        Text('Selisih', style: theme.textTheme.labelMedium),
+                        Text(l10n.netLabel, style: theme.textTheme.labelMedium),
                         Text(
                           CurrencyFormatter.signed(summary.net),
                           style: theme.textTheme.titleMedium?.withWeight(
@@ -86,14 +80,14 @@ class NetBalanceCard extends StatelessWidget {
                       _LegendRow(
                         color: finance.income,
                         icon: Icons.south_west,
-                        label: 'Pemasukan',
+                        label: l10n.incomeLabel,
                         amount: summary.income,
                       ),
                       const SizedBox(height: 16),
                       _LegendRow(
                         color: finance.expense,
                         icon: Icons.north_east,
-                        label: 'Pengeluaran',
+                        label: l10n.expenseLabel,
                         amount: summary.expense,
                       ),
                     ],

@@ -5,6 +5,9 @@ import 'transaction_csv.dart';
 
 part 'csv_import.freezed.dart';
 
+/// Akun yang akan dibuat saat import.
+typedef NewAccount = ({String name, AccountType type, int initialBalance});
+
 /// Kategori yang akan dibuat saat import.
 typedef NewCategory = ({String name, CategoryType type});
 
@@ -24,14 +27,21 @@ abstract class ImportPreview with _$ImportPreview {
     /// (termasuk yang pernah dihapus) atau muncul dua kali di file.
     required int duplicateCount,
 
-    /// Nama akun yang belum ada dan akan dibuat (saldo awal Rp0).
-    @Default(<String>[]) List<String> newAccounts,
+    /// Jumlah baris saldo awal akun di file (0 untuk file v1).
+    @Default(0) int accountRows,
+
+    /// Akun yang belum ada dan akan dibuat. Saldo awal & jenisnya diambil
+    /// dari baris `saldo_awal`; jika tidak ada, jenis "Lainnya" dan Rp0.
+    @Default(<NewAccount>[]) List<NewAccount> newAccounts,
 
     /// Kategori yang belum ada dan akan dibuat (ikon "Lainnya").
     @Default(<NewCategory>[]) List<NewCategory> newCategories,
   }) = _ImportPreview;
 
-  bool get hasChanges => newCount > 0;
+  /// File tidak berisi transaksi maupun akun.
+  bool get isEmpty => total == 0 && accountRows == 0;
+
+  bool get hasChanges => newCount > 0 || newAccounts.isNotEmpty;
 }
 
 /// Hasil langkah persiapan import (pilih & baca file, lalu pratinjau).
@@ -44,17 +54,22 @@ final class ImportCancelled extends ImportPreparation {
   const ImportCancelled();
 }
 
-/// File tidak bisa dibaca sebagai CSV backup Ledgex.
+/// File tidak bisa dibuka sama sekali (bukan masalah format baris).
 final class ImportUnreadable extends ImportPreparation {
-  const ImportUnreadable(this.message);
+  const ImportUnreadable();
+}
 
-  final String message;
+/// Isi file tidak sesuai format CSV backup Ledgex.
+final class ImportInvalid extends ImportPreparation {
+  const ImportInvalid(this.error);
+
+  final TransactionCsvFormatException error;
 }
 
 /// File valid; menunggu persetujuan user.
 final class ImportReady extends ImportPreparation {
-  const ImportReady(this.rows, this.preview);
+  const ImportReady(this.backup, this.preview);
 
-  final List<TransactionCsvRow> rows;
+  final CsvBackup backup;
   final ImportPreview preview;
 }

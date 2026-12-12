@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/domain/amount_change.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/amount_change_line.dart';
+import '../home_l10n.dart';
 
 /// Ringkasan rekap di Beranda: pengeluaran bulan ini vs bulan lalu.
 class RecapSnapshotCard extends StatelessWidget {
@@ -33,7 +35,7 @@ class RecapSnapshotCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Rekap Bulanan',
+                    context.l10n.monthlyRecap,
                     style: theme.textTheme.titleMedium?.withWeight(
                       FontWeight.w600,
                     ),
@@ -41,7 +43,7 @@ class RecapSnapshotCard extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => context.push(AppRoutes.recap),
-                  child: const Text('Lihat rincian'),
+                  child: Text(context.l10n.viewDetails),
                 ),
               ],
             ),
@@ -52,7 +54,7 @@ class RecapSnapshotCard extends StatelessWidget {
                 children: [
                   Text.rich(
                     TextSpan(
-                      text: 'Pengeluaran ',
+                      text: context.l10n.spendingPrefix,
                       children: [
                         TextSpan(
                           text: CurrencyFormatter.rupiah(change.current),
@@ -61,9 +63,10 @@ class RecapSnapshotCard extends StatelessWidget {
                           ),
                         ),
                         TextSpan(
-                          text:
-                              ' vs ${CurrencyFormatter.rupiah(change.previous)}'
-                              ' di $previousLabel',
+                          text: context.l10n.versusIn(
+                            CurrencyFormatter.rupiah(change.previous),
+                            previousLabel,
+                          ),
                         ),
                       ],
                     ),

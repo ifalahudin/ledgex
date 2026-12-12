@@ -130,9 +130,9 @@ void main() {
     );
     expect(find.text('Saat ini mengikuti pengaturan sistem'), findsNothing);
     expect(
-      await tester.runAsync(
-        () => DriftSettingsRepository(db).readThemePreference(),
-      ),
+      (await tester.runAsync(
+        () => DriftSettingsRepository(db).readPreferences(),
+      ))?.theme,
       ThemePreference.dark,
     );
 

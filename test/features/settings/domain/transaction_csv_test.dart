@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:ledgex/core/domain/finance_enums.dart';
+import 'package:ledgex/features/accounts/domain/account.dart';
 import 'package:ledgex/features/settings/domain/transaction_csv.dart';
 import 'package:ledgex/features/transactions/domain/transaction.dart';
 
@@ -31,10 +32,24 @@ void main() {
     toAccountId: 'acc',
     toAccountName: 'Tunai',
   );
+  const cash = Account(
+    id: 'acc',
+    name: 'Tunai',
+    type: AccountType.cash,
+    initialBalance: 0,
+    balance: 0,
+  );
+  const card = Account(
+    id: 'cc',
+    name: 'Kartu Kredit',
+    type: AccountType.bank,
+    initialBalance: -2500000,
+    balance: 0,
+  );
 
   group('encode', () {
     test('UTF-8 BOM, header, CRLF, dd-MM-yyyy, plain int amounts', () {
-      final csv = TransactionCsv.encode([expense, transfer]);
+      final csv = TransactionCsv.encode(transactions: [expense, transfer]);
       expect(csv.startsWith('﻿'), isTrue);
       expect(
         csv.substring(1),
@@ -47,17 +62,48 @@ void main() {
       );
     });
 
-    test('header only when there are no transactions', () {
-      expect(TransactionCsv.encode([]).substring(1).trim(), header);
+    test('v2: initial balances come first, one row per account', () {
+      final csv = TransactionCsv.encode(
+        accounts: [cash, card],
+        transactions: [expense],
+      );
+      final lines = csv.substring(1).split('\r\n');
+      expect(lines[1], 'acc,,,saldo_awal,0,Tunai,,cash,');
+      expect(lines[2], 'cc,,,saldo_awal,-2500000,Kartu Kredit,,bank,');
+      expect(lines[3], startsWith('a1,31-12-2026,'));
+    });
+
+    test('header only when there is nothing', () {
+      expect(
+        TransactionCsv.encode(transactions: []).substring(1).trim(),
+        header,
+      );
     });
   });
 
   group('decode', () {
     test('round-trips what encode produced', () {
-      final rows = TransactionCsv.decode(
-        TransactionCsv.encode([expense, transfer]),
+      final backup = TransactionCsv.decode(
+        TransactionCsv.encode(
+          accounts: [cash, card],
+          transactions: [expense, transfer],
+        ),
       );
-      expect(rows, [
+      expect(backup.accounts, [
+        const AccountCsvRow(
+          id: 'acc',
+          name: 'Tunai',
+          type: AccountType.cash,
+          initialBalance: 0,
+        ),
+        const AccountCsvRow(
+          id: 'cc',
+          name: 'Kartu Kredit',
+          type: AccountType.bank,
+          initialBalance: -2500000,
+        ),
+      ]);
+      expect(backup.transactions, [
         TransactionCsvRow(
           id: 'a1',
           date: DateTime(2026, 12, 31, 20, 5),
@@ -78,18 +124,20 @@ void main() {
       ]);
     });
 
-    test('accepts files without BOM (e.g. re-saved)', () {
-      final rows = TransactionCsv.decode(
+    test('reads v1 files (no initial balances, no BOM)', () {
+      final backup = TransactionCsv.decode(
         '$header\na1,01-12-2026,09:30,income,5000,BCA,,Gaji,\n',
       );
-      expect(rows.single.type, TransactionType.income);
-      expect(rows.single.note, isNull);
+      expect(backup.accounts, isEmpty);
+      expect(backup.transactions.single.type, TransactionType.income);
+      expect(backup.transactions.single.note, isNull);
     });
 
-    Matcher failsAt(int line, String contains) => throwsA(
+    Matcher failsAt(int line, CsvError kind, [String? value]) => throwsA(
       isA<TransactionCsvFormatException>()
           .having((e) => e.line, 'line', line)
-          .having((e) => e.message, 'message', contains),
+          .having((e) => e.kind, 'kind', kind)
+          .having((e) => e.value, 'value', value),
     );
 
     String file(String row) => '$header\r\n$row\r\n';
@@ -97,7 +145,7 @@ void main() {
     test('rejects a wrong header', () {
       expect(
         () => TransactionCsv.decode('id,date,amount\r\nx,y,z\r\n'),
-        failsAt(1, 'Header harus: $header'),
+        failsAt(1, CsvError.header),
       );
     });
 
@@ -107,7 +155,7 @@ void main() {
           () => TransactionCsv.decode(
             file('a,$bad,09:00,expense,1000,Tunai,,Makan,'),
           ),
-          failsAt(2, 'tanggal "$bad" harus berformat dd-MM-yyyy'),
+          failsAt(2, CsvError.date, bad),
           reason: bad,
         );
       }
@@ -119,7 +167,7 @@ void main() {
           () => TransactionCsv.decode(
             file('a,01-12-2026,$bad,expense,1000,Tunai,,Makan,'),
           ),
-          failsAt(2, 'jam "$bad" harus berformat HH:mm'),
+          failsAt(2, CsvError.time, bad),
           reason: bad,
         );
       }
@@ -131,7 +179,7 @@ void main() {
           () => TransactionCsv.decode(
             file('a,01-12-2026,09:00,expense,$bad,Tunai,,Makan,'),
           ),
-          failsAt(2, 'nominal "$bad" harus bilangan bulat tanpa titik'),
+          failsAt(2, CsvError.amountFormat, bad),
           reason: bad,
         );
       }
@@ -139,34 +187,63 @@ void main() {
         () => TransactionCsv.decode(
           file('a,01-12-2026,09:00,expense,0,Tunai,,Makan,'),
         ),
-        failsAt(2, 'nominal harus lebih dari 0'),
+        failsAt(2, CsvError.amountNotPositive),
       );
     });
 
     test('enforces transfer vs income/expense columns', () {
-      expect(
-        () => TransactionCsv.decode(
-          file('a,01-12-2026,09:00,expense,1000,Tunai,,,'),
+      final cases = {
+        'a,01-12-2026,09:00,expense,1000,Tunai,,,': (
+          CsvError.categoryRequired,
+          'expense',
         ),
-        failsAt(2, 'expense wajib punya kategori'),
+        'a,01-12-2026,09:00,transfer,1000,Tunai,,Makan,': (
+          CsvError.transferNeedsTarget,
+          null,
+        ),
+        'a,01-12-2026,09:00,transfer,1000,Tunai,BCA,Makan,': (
+          CsvError.transferHasCategory,
+          null,
+        ),
+        'a,01-12-2026,09:00,transfer,1000,Tunai,tunai,,': (
+          CsvError.sameAccount,
+          null,
+        ),
+        'a,01-12-2026,09:00,belanja,1000,Tunai,,Makan,': (
+          CsvError.type,
+          'belanja',
+        ),
+      };
+      for (final MapEntry(key: row, value: (kind, value)) in cases.entries) {
+        expect(
+          () => TransactionCsv.decode(file(row)),
+          failsAt(2, kind, value),
+          reason: row,
+        );
+      }
+    });
+
+    test('initial balance rows: may be 0 or negative, need a valid type', () {
+      final backup = TransactionCsv.decode(
+        file('x,,,saldo_awal,-500,Utang,,other,'),
+      );
+      expect(backup.accounts.single.initialBalance, -500);
+
+      expect(
+        () => TransactionCsv.decode(file('x,,,saldo_awal,1.000,BCA,,bank,')),
+        failsAt(2, CsvError.amountFormat, '1.000'),
+      );
+      expect(
+        () => TransactionCsv.decode(file('x,,,saldo_awal,0,BCA,,dompet,')),
+        failsAt(2, CsvError.accountType, 'dompet'),
       );
       expect(
         () => TransactionCsv.decode(
-          file('a,01-12-2026,09:00,transfer,1000,Tunai,,Makan,'),
+          '$header\r\n'
+          'x,,,saldo_awal,0,BCA,,bank,\r\n'
+          'y,,,saldo_awal,5,bca,,bank,\r\n',
         ),
-        failsAt(2, 'transfer wajib punya akun_tujuan'),
-      );
-      expect(
-        () => TransactionCsv.decode(
-          file('a,01-12-2026,09:00,transfer,1000,Tunai,BCA,Makan,'),
-        ),
-        failsAt(2, 'transfer tidak boleh punya kategori'),
-      );
-      expect(
-        () => TransactionCsv.decode(
-          file('a,01-12-2026,09:00,belanja,1000,Tunai,,Makan,'),
-        ),
-        failsAt(2, 'jenis "belanja" tidak dikenal'),
+        failsAt(3, CsvError.duplicateAccount, 'bca'),
       );
     });
 
@@ -177,7 +254,7 @@ void main() {
           'a,01-12-2026,09:00,income,1000,BCA,,Gaji,\r\n'
           'b,01-12-2026,09:00\r\n',
         ),
-        failsAt(3, 'Jumlah kolom 3, seharusnya 9'),
+        failsAt(3, CsvError.columnCount, '3'),
       );
     });
   });

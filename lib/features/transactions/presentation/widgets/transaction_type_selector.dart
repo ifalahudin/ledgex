@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/domain/finance_enums.dart';
-import '../../../../core/utils/finance_labels.dart';
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 
 /// Pilihan Pengeluaran / Pemasukan / Transfer selebar layar.
 class TransactionTypeSelector extends StatelessWidget {
@@ -28,7 +29,10 @@ class TransactionTypeSelector extends StatelessWidget {
         showSelectedIcon: false,
         segments: [
           for (final type in _order)
-            ButtonSegment(value: type, label: Text(type.label)),
+            ButtonSegment(
+              value: type,
+              label: Text(context.l10n.transactionType(type)),
+            ),
         ],
         selected: {value},
         onSelectionChanged: (selection) => onChanged(selection.first),

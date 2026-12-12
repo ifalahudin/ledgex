@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../transactions_l10n.dart';
 
 /// Field tanggal; ketuk untuk membuka date picker. Jam pada [value]
 /// dipertahankan saat tanggal diganti, agar urutan dalam satu hari stabil.
@@ -37,9 +39,9 @@ class DateField extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       onTap: () => _pick(context),
       child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Tanggal',
-          prefixIcon: Icon(Icons.calendar_today_outlined),
+        decoration: InputDecoration(
+          labelText: context.l10n.dateLabel,
+          prefixIcon: const Icon(Icons.calendar_today_outlined),
         ),
         child: Text(DateFormatter.dayHeader(value)),
       ),

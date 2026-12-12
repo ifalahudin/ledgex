@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/domain/finance_enums.dart';
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/rupiah_input_formatter.dart';
 import '../../../../core/widgets/category_picker.dart';
 import '../../../accounts/domain/account.dart';
 import '../../../categories/domain/category.dart';
 import '../../domain/transaction.dart';
+import '../transactions_l10n.dart';
 import 'account_dropdown.dart';
 import 'date_field.dart';
 import 'transaction_type_selector.dart';
@@ -74,7 +77,7 @@ class _TransactionFormState extends State<TransactionForm> {
   /// Kategori untuk jenis saat ini. Kategori lama yang sudah dihapus tetap
   /// ditampilkan saat mengedit, agar transaksi lama tidak "kehilangan"
   /// kategorinya.
-  List<Category> get _categories {
+  List<Category> _categories(AppL10n l10n) {
     final list = _type == TransactionType.income
         ? widget.incomeCategories
         : widget.expenseCategories;
@@ -89,7 +92,7 @@ class _TransactionFormState extends State<TransactionForm> {
       ...list,
       Category(
         id: initial.categoryId ?? '',
-        name: '${initial.categoryName ?? '-'} (dihapus)',
+        name: '${initial.categoryName ?? '-'} ${l10n.deletedSuffix}',
         type: _type == TransactionType.income
             ? CategoryType.income
             : CategoryType.expense,
@@ -106,7 +109,9 @@ class _TransactionFormState extends State<TransactionForm> {
   void _setType(TransactionType type) {
     setState(() {
       _type = type;
-      if (!_categories.any((c) => c.id == _categoryId)) _categoryId = null;
+      if (!_categories(context.l10n).any((c) => c.id == _categoryId)) {
+        _categoryId = null;
+      }
       if (_isTransfer && (_toAccountId == null || _toAccountId == _accountId)) {
         _toAccountId = _destinations.firstOrNull?.id;
       }
@@ -147,6 +152,7 @@ class _TransactionFormState extends State<TransactionForm> {
     final theme = Theme.of(context);
     final labelStyle = theme.textTheme.titleSmall;
     final canTransfer = widget.accounts.length >= 2;
+    final l10n = context.l10n;
 
     return Form(
       key: _formKey,
@@ -161,55 +167,55 @@ class _TransactionFormState extends State<TransactionForm> {
             keyboardType: TextInputType.number,
             inputFormatters: const [RupiahInputFormatter()],
             style: theme.textTheme.headlineSmall?.withWeight(FontWeight.w600),
-            decoration: const InputDecoration(
-              labelText: 'Nominal',
+            decoration: InputDecoration(
+              labelText: l10n.amountLabel,
               prefixText: 'Rp ',
               hintText: '0',
             ),
             validator: (value) {
               final amount = RupiahInputFormatter.parse(value ?? '');
               return (amount == null || amount <= 0)
-                  ? 'Nominal wajib diisi'
+                  ? l10n.amountRequired
                   : null;
             },
           ),
           const SizedBox(height: 20),
           if (!_isTransfer) ...[
-            Text('Kategori', style: labelStyle),
+            Text(l10n.categoryLabel, style: labelStyle),
             const SizedBox(height: 8),
             CategoryPicker(
               options: [
-                for (final c in _categories)
+                for (final c in _categories(l10n))
                   (id: c.id, name: c.name, icon: c.icon),
               ],
               selectedId: _categoryId,
               onChanged: (id) => setState(() => _categoryId = id),
               errorText: _submitted && _categoryId == null
-                  ? 'Pilih kategori dulu'
+                  ? l10n.pickCategoryFirst
                   : null,
             ),
             const SizedBox(height: 20),
           ],
           AccountDropdown(
-            label: _isTransfer ? 'Dari akun' : 'Akun',
+            label: _isTransfer ? l10n.fromAccountLabel : l10n.accountLabel,
             accounts: widget.accounts,
             value: _accountId,
             onChanged: _setAccount,
-            validator: (id) => id == null ? 'Pilih akun' : null,
+            validator: (id) => id == null ? l10n.pickAccount : null,
           ),
           if (_isTransfer) ...[
             const SizedBox(height: 16),
             if (canTransfer)
               AccountDropdown(
-                label: 'Ke akun',
+                label: l10n.toAccountLabel,
                 accounts: _destinations,
                 value: _toAccountId,
                 onChanged: (id) => setState(() => _toAccountId = id),
-                validator: (id) => id == null ? 'Pilih akun tujuan' : null,
+                validator: (id) => id == null ? l10n.pickDestination : null,
               )
             else
               Text(
-                'Tambahkan minimal 2 akun untuk mencatat transfer.',
+                l10n.transferNeedsTwoAccounts,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.error,
                 ),
@@ -225,9 +231,9 @@ class _TransactionFormState extends State<TransactionForm> {
             controller: _note,
             maxLength: 100,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Catatan (opsional)',
-              prefixIcon: Icon(Icons.notes),
+            decoration: InputDecoration(
+              labelText: l10n.noteLabel,
+              prefixIcon: const Icon(Icons.notes),
             ),
           ),
           const SizedBox(height: 24),
@@ -243,7 +249,7 @@ class _TransactionFormState extends State<TransactionForm> {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Simpan'),
+                : Text(l10n.save),
           ),
         ],
       ),

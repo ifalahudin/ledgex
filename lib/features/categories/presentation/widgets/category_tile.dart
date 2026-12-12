@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../domain/category.dart';
+import '../categories_l10n.dart';
 
 class CategoryTile extends StatelessWidget {
   const CategoryTile({super.key, required this.category, this.onTap});
@@ -22,7 +24,9 @@ class CategoryTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: category.isDefault ? const Text('Bawaan') : null,
+        subtitle: category.isDefault
+            ? Text(context.l10n.defaultCategory)
+            : null,
         trailing: const Icon(Icons.chevron_right),
       ),
     );

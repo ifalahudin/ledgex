@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../domain/budget_progress.dart';
+import '../l10n/app_l10n.dart';
+import '../l10n/common_l10n.dart';
 import '../utils/currency_formatter.dart';
 
 /// Warna seri untuk bar/cincin budget: oranye (primary) selama belum
@@ -30,23 +32,23 @@ class BudgetStatusLine extends StatelessWidget {
     // Dibulatkan ke bawah agar "80%" tidak muncul sebelum benar-benar 80%.
     final percent = '${(progress.ratio * 100).floor()}%';
     final remaining = CurrencyFormatter.rupiah(progress.remaining);
+    final l10n = context.l10n;
 
     final (icon, color, text) = switch (progress.level) {
       BudgetLevel.safe => (
         Icons.check_circle_outline,
         scheme.onSurfaceVariant,
-        'Terpakai $percent · sisa $remaining',
+        l10n.budgetSafe(percent, remaining),
       ),
       BudgetLevel.warning => (
         Icons.warning_amber_rounded,
         scheme.primary,
-        'Hampir habis: terpakai $percent · sisa $remaining',
+        l10n.budgetWarning(percent, remaining),
       ),
       BudgetLevel.exceeded => (
         Icons.error_outline,
         context.financeColors.expense,
-        'Melebihi budget '
-            '${CurrencyFormatter.rupiah(progress.overspent)}',
+        l10n.budgetExceeded(CurrencyFormatter.rupiah(progress.overspent)),
       ),
     };
 

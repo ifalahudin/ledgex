@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/domain/amount_change.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/amount_change_line.dart';
 import '../../../../core/widgets/meter_bar.dart';
+import '../recap_l10n.dart';
 
 /// Total pengeluaran bulan ini vs bulan lalu: angka utama, perubahan,
 /// dan dua bar berskala sama.
@@ -36,7 +38,7 @@ class RecapTotalCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Pengeluaran $currentLabel',
+              context.l10n.expensesIn(currentLabel),
               style: theme.textTheme.titleMedium?.withWeight(FontWeight.w600),
             ),
             const SizedBox(height: 4),

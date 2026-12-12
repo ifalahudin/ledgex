@@ -5,15 +5,16 @@ import '../../../core/domain/finance_enums.dart';
 import '../domain/csv_import.dart';
 import '../domain/transaction_csv.dart';
 
-/// Memasukkan baris CSV backup ke database (import/restore).
+/// Memasukkan isi CSV backup ke database (import/restore).
 ///
 /// Aturan:
 /// - Transaksi yang `id`-nya sudah ada (termasuk yang pernah dihapus) atau
 ///   muncul dua kali di file **dilewati**, jadi import file yang sama
-///   berkali-kali aman.
+///   berkali-kali aman. Data yang sudah ada tidak pernah diubah.
 /// - Akun dicocokkan lewat nama (tidak peka huruf besar/kecil) dengan akun
-///   aktif. Jika tidak ada, dibuat akun baru jenis "Lainnya" dengan saldo
-///   awal Rp0 (saldo awal tidak ada di CSV).
+///   aktif. Akun yang belum ada dibuat dengan jenis & saldo awal dari baris
+///   `saldo_awal` (v2), atau jenis "Lainnya" dan Rp0 jika barisnya tidak ada
+///   (file v1). Akun yang sudah ada **tidak** diubah saldo awalnya.
 /// - Kategori dicocokkan lewat nama + jenis dengan kategori aktif. Jika
 ///   tidak ada, dibuat kategori baru di urutan paling bawah.
 /// - Semua penulisan dalam **satu database transaction**: gagal satu,
@@ -27,23 +28,27 @@ class CsvImportService {
   static const newCategoryIcon = 'more_horiz';
 
   /// Menghitung apa yang akan terjadi tanpa menulis apa pun.
-  Future<ImportPreview> preview(List<TransactionCsvRow> rows) async =>
-      (await _plan(rows)).preview;
+  Future<ImportPreview> preview(CsvBackup backup) async =>
+      (await _plan(backup)).preview;
 
   /// Menjalankan import. Mengembalikan ringkasan yang benar-benar terjadi.
-  Future<ImportPreview> apply(List<TransactionCsvRow> rows) {
+  Future<ImportPreview> apply(CsvBackup backup) {
     return _db.transaction(() async {
-      final plan = await _plan(rows);
+      final plan = await _plan(backup);
       final accounts = {...plan.accounts};
       final categories = {...plan.categories};
 
-      for (final name in plan.preview.newAccounts) {
+      for (final account in plan.preview.newAccounts) {
         final row = await _db
             .into(_db.accounts)
             .insertReturning(
-              AccountsCompanion.insert(name: name, type: AccountType.other),
+              AccountsCompanion.insert(
+                name: account.name,
+                type: account.type,
+                initialBalance: Value(account.initialBalance),
+              ),
             );
-        accounts[_key(name)] = row.id;
+        accounts[_key(account.name)] = row.id;
       }
 
       for (final category in plan.preview.newCategories) {
@@ -60,6 +65,12 @@ class CsvImportService {
         categories[(category.type, _key(category.name))] = row.id;
       }
 
+      String accountId(String name) => switch (accounts[_key(name)]) {
+        final id? => id,
+        // Tidak mungkin: _plan mendaftarkan setiap akun yang dipakai.
+        null => throw StateError('Akun "$name" tidak dipetakan'),
+      };
+
       // Urutan file (terlama dulu) dipertahankan, jadi rowid ikut urut.
       for (final r in plan.toInsert) {
         final toAccount = r.toAccountName;
@@ -72,9 +83,9 @@ class CsvImportService {
                 type: r.type,
                 amount: r.amount,
                 date: r.date,
-                accountId: accounts[_key(r.accountName)]!,
+                accountId: accountId(r.accountName),
                 toAccountId: Value(
-                  toAccount == null ? null : accounts[_key(toAccount)],
+                  toAccount == null ? null : accountId(toAccount),
                 ),
                 categoryId: Value(
                   category == null
@@ -89,11 +100,11 @@ class CsvImportService {
     });
   }
 
-  Future<_ImportPlan> _plan(List<TransactionCsvRow> rows) async {
+  Future<_ImportPlan> _plan(CsvBackup backup) async {
     final existingIds =
         await (_db.selectOnly(_db.transactions)
               ..addColumns([_db.transactions.id]))
-            .map((r) => r.read(_db.transactions.id)!)
+            .map((r) => r.read(_db.transactions.id) ?? '')
             .get();
     final known = existingIds.toSet();
 
@@ -110,18 +121,35 @@ class CsvImportService {
         (c.type, _key(c.name)): c.id,
     };
 
-    final toInsert = <TransactionCsvRow>[];
-    final newAccounts = <String, String>{}; // key -> nama tampil
+    final newAccounts = <String, NewAccount>{}; // key -> akun baru
     final newCategories = <(CategoryType, String), NewCategory>{};
-    var duplicates = 0;
+
+    // Baris saldo awal: akun yang belum ada dibuat dengan datanya, walau
+    // tidak dipakai transaksi mana pun.
+    for (final a in backup.accounts) {
+      final name = _clean(a.name);
+      final key = _key(name);
+      if (accounts.containsKey(key)) continue;
+      newAccounts[key] = (
+        name: name,
+        type: a.type,
+        initialBalance: a.initialBalance,
+      );
+    }
 
     void needAccount(String raw) {
       final name = _clean(raw);
       final key = _key(name);
-      if (!accounts.containsKey(key)) newAccounts.putIfAbsent(key, () => name);
+      if (accounts.containsKey(key)) return;
+      newAccounts.putIfAbsent(
+        key,
+        () => (name: name, type: AccountType.other, initialBalance: 0),
+      );
     }
 
-    for (final r in rows) {
+    final toInsert = <TransactionCsvRow>[];
+    var duplicates = 0;
+    for (final r in backup.transactions) {
       if (!known.add(r.id)) {
         duplicates++;
         continue;
@@ -140,9 +168,10 @@ class CsvImportService {
 
     return _ImportPlan(
       preview: ImportPreview(
-        total: rows.length,
+        total: backup.transactions.length,
         newCount: toInsert.length,
         duplicateCount: duplicates,
+        accountRows: backup.accounts.length,
         newAccounts: newAccounts.values.toList(),
         newCategories: newCategories.values.toList(),
       ),

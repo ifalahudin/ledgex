@@ -8,7 +8,7 @@ Fokus: sederhana, offline-first, data tersimpan lokal di perangkat.
 **Keputusan proyek:**
 - Data **hanya disimpan lokal** di perangkat (offline). Belum ada cloud/sync/login.
 - Mata uang **hanya Rupiah (IDR)**.
-- Teks UI **ditulis langsung** (hardcode, bahasa Indonesia). Belum pakai l10n.
+- UI dua bahasa: **Indonesia** (default) dan **Inggris**, lewat `AppL10n` buatan sendiri (bukan gen-l10n).
 - File hasil generate **ikut di-commit**.
 
 ---
@@ -97,8 +97,10 @@ lib/
 - Query rentang bulan: hitung awal bulan lokal dan awal bulan berikutnya, lalu filter `date >= awal AND date < berikutnya`.
 - Pengaturan (tabel `app_settings`, sejak skema v3):
   - Satu baris saja, dibuat saat pertama kali ada pengaturan yang diubah. Jika belum ada baris, pakai default.
-  - Isi sekarang: `themePreference` (`ThemePreference` di `core/domain/settings_enums.dart`: `system`/`light`/`dark`). Default **`light`** (`defaultThemePreference`), apa pun tema sistemnya. DEFAULT kolom di skema masih `'system'`, tapi tidak dipakai karena repository selalu menulis nilai eksplisit.
-  - Tema dibaca di `main.dart` sebelum `runApp` (`initialThemePreferenceProvider`) supaya tidak berkedip.
+  - Isi sekarang (dibaca sebagai `AppPreferences`): `language` (`AppLanguage`: `id`/`en`, default `id`, sejak v4), `onboardingCompleted` (intro sudah dilihat, sejak v4), dan `themePreference` (`ThemePreference` di `core/domain/settings_enums.dart`: `system`/`light`/`dark`). Default **`light`** (`defaultThemePreference`), apa pun tema sistemnya. DEFAULT kolom di skema masih `'system'`, tapi tidak dipakai karena repository selalu menulis nilai eksplisit.
+  - Pengaturan dibaca di `main.dart` sebelum `runApp` (`initialPreferencesProvider`) supaya tema/bahasa tidak berkedip dan router tahu apakah intro perlu ditampilkan. Default provider ini (dipakai test) menganggap intro sudah dilihat.
+  - Ubah pengaturan lewat `SettingsController` (mengembalikan `bool`); jika gagal, tampilkan SnackBar, jangan diam.
+  - **Hot reload tidak menjalankan migration** (`main()` tidak dijalankan ulang). Setelah `schemaVersion` naik, lakukan hot restart (`R`) atau jalankan ulang aplikasi.
 - Rekap bulanan:
   - Dihitung dari dua `MonthlySummary` (bulan terpilih & bulan sebelumnya) lewat `ExpenseRecap.fromSummaries`. Tidak ada query atau tabel khusus.
   - Logika perbandingan ada di `AmountChange` (`core/domain`). `ratio` bernilai `null` jika bulan lalu 0, lalu ditampilkan "—" lewat `PercentFormatter.change`. **Jangan** membagi tanpa lewat `AmountChange`.
@@ -113,8 +115,11 @@ lib/
 ## 4. Konvensi Kode
 
 - File & folder: `snake_case`. Class/enum: `PascalCase`. Variabel/fungsi: `camelCase`.
-- Identifier & komentar kode dalam **bahasa Inggris**. Teks UI dalam **bahasa Indonesia**.
-- Teks UI ditulis langsung di widget (belum pakai l10n). Jika suatu teks dipakai di banyak tempat, taruh di `core/constants/strings.dart`.
+- Identifier & komentar kode dalam **bahasa Inggris**. Teks UI tersedia dalam **bahasa Indonesia & Inggris**.
+- **Teks UI tidak boleh ditulis langsung di widget.** Tulis sebagai getter/method di extension `AppL10n` milik fiturnya (`<fitur>_l10n.dart` di `presentation/`; teks lintas fitur di `core/l10n/common_l10n.dart`), memakai `tr('Indonesia', 'English')`. Jumlah memakai `count(n, id, enSatu, enBanyak)`. Di widget, ambil lewat `context.l10n`.
+  - Pesan error ke user dipetakan di l10n (`accountError`, `transactionError`, `csvError`, dst.), bukan di provider.
+  - Nama bulan/hari mengikuti bahasa lewat `DateFormatter` (`DateFormatter.locale` diatur oleh delegate `AppL10n`). Format `dd-MM-yyyy` CSV tidak ikut berubah.
+  - Data bawaan (akun "Tunai", kategori default) tetap bahasa Indonesia karena itu data milik user, bukan teks UI.
 - Gunakan `const` constructor sebisa mungkin.
 - Satu widget publik per file. Widget di atas ±150 baris dipecah.
 - Tidak ada logika bisnis di dalam `build()`; letakkan di provider/controller atau `domain/`.
@@ -148,17 +153,18 @@ lib/
   - FAB setiap tab didefinisikan di `AppShell._fabFor`, **bukan** di Scaffold halaman. Dengan begitu FAB otomatis berada di atas nav bar dan bergeser saat SnackBar muncul.
   - FAB hanya berisi ikon "+" (bulat). Nama aksinya wajib ada di `tooltip`, misal "Tambah Transaksi".
   - Beranda **tidak punya FAB**. Transaksi ditambahkan dari tab Transaksi; tab lain tetap punya FAB.
+  - Lebar nav bar **tetap** `AppShell.barWidth` (316) di layar lebar, dan menyempit di layar sempit (margin 48 kiri-kanan). Jangan dibuat mengikuti lebar window.
   - Nav bar semi-transparan dengan blur (`BackdropFilter`, sigma 5) pada konten di belakangnya.
   - Nav bar hanya menampilkan ikon (20px, label disembunyikan). Indikator tab aktif berbentuk **lingkaran** (`CircleBorder`), diatur di `navigationBarTheme`.
 - Judul "Ledgex" di Beranda berada di tengah. Tombol Pengaturan ada di kanan AppBar Beranda.
-- Rekap (`/recap`) dan Pengaturan (`/settings`) adalah route top-level. Rekap dibuka dari kartu "Rekap Bulanan" di Beranda.
+- Rekap (`/recap`), Pengaturan (`/settings`), dan Intro (`/intro`) adalah route top-level. Intro (`IntroScreen`, fitur settings) tampil sekali saat pertama kali dibuka; halaman pertamanya berisi pemilih bahasa. "Lewati"/"Mulai" menyimpan `onboardingCompleted` lalu ke Beranda. Rekap dibuka dari kartu "Rekap Bulanan" di Beranda.
 - Perbandingan antarbulan (`AmountChangeLine`):
   - Kenaikan pengeluaran: merah + ikon ↑ + kata "Naik".
   - Penurunan: warna netral + ikon ↓ + kata "Turun".
   - Bar bulan lalu memakai warna `outline`. Dua bar dalam satu perbandingan memakai skala yang sama.
   - List di dalam tab wajib memberi padding bawah `MediaQuery.paddingOf(context).bottom + 88`.
 - Input nominal memakai keyboard angka dan langsung terformat ribuan saat diketik (`RupiahInputFormatter`).
-- Aksi hapus wajib konfirmasi lewat `ConfirmDeleteDialog`, lalu menampilkan undo lewat `showUndoSnackBar` (`core/widgets/`). SnackBar undo **hilang sendiri setelah 5 detik**.
+- Aksi hapus wajib konfirmasi lewat `ConfirmDeleteDialog`, lalu menampilkan undo lewat `showUndoSnackBar` (`core/widgets/`, parameter `label` wajib diisi `l10n.undo`). SnackBar undo **hilang sendiri setelah 5 detik**.
 - Ikon kategori dipilih dari `CategoryIcons.all` (`core/widgets/category_icon.dart`). Kuncinya tersimpan di database, jadi **jangan mengganti kunci yang sudah ada**; cukup tambah yang baru.
 
 ## 6. Testing
@@ -212,18 +218,20 @@ dart format .
    - Export semua transaksi (beserta nama akun dan kategori) ke file CSV, lalu dibagikan atau disimpan lewat share sheet.
    - Format: UTF-8, header kolom, tanggal `dd-MM-yyyy` (contoh `31-12-2026`; parsing saat import wajib memakai format yang sama persis), nominal berupa angka `int` polos tanpa `Rp` atau titik ribuan, sehingga bisa dibaca ulang.
    - Rancang format CSV agar nanti bisa dipakai untuk **import/restore**.
-   - **Sudah dibuat** (format v1, `features/settings/domain/transaction_csv.dart`):
+   - **Sudah dibuat** (format v2, `features/settings/domain/transaction_csv.dart`):
      - Kolom: `id,tanggal,jam,jenis,nominal,akun,akun_tujuan,kategori,catatan`.
      - `jam` memakai `HH:mm`. `jenis` memakai nama enum (`income`/`expense`/`transfer`).
      - Akun dan kategori dirujuk lewat **nama**. `akun_tujuan` hanya diisi untuk transfer, `kategori` hanya untuk pemasukan/pengeluaran.
      - Encoding UTF-8 dengan BOM, pemisah koma, akhir baris CRLF. Diurutkan dari transaksi terlama. Transaksi yang dihapus tidak ikut.
      - `TransactionCsv.decode` sudah ada dan teruji (round-trip, validasi per baris dengan nomor baris). Decode juga membatasi panjang nama (50) & catatan (255), dan menolak transfer ke akun yang sama.
+     - **v2:** saldo awal akun ikut disimpan sebagai baris `jenis = saldo_awal` di awal file: `id` akun, `tanggal`/`jam` kosong, `nominal` = saldo awal (boleh 0 atau negatif), `akun` = nama, `kategori` = jenis akun (nama enum `AccountType`). File v1 (tanpa baris ini) tetap bisa dibaca.
+     - `decode` mengembalikan `CsvBackup(accounts, transactions)`. Error memakai `CsvError` + nomor baris (teksnya di l10n), bukan string.
      - **Jangan** mengubah urutan/nama kolom tanpa menaikkan versi format.
    - Export ada di Pengaturan > Data. File ditulis ke folder sementara (`backupDirectoryProvider`), lalu dibuka lewat share sheet (`shareBackupFileProvider`). Kedua provider ini di-override di test.
    - **Import/restore** ada di Pengaturan > Data (`CsvImportService`, `features/settings/data/`):
      - Alurnya: pilih file (`pickBackupFileProvider`, di-override di test), decode, pratinjau (`ImportPreviewDialog`), lalu user setuju dan data ditulis. Pratinjau tidak menulis apa pun.
      - Transaksi yang `id`-nya sudah ada (termasuk yang sudah dihapus) atau muncul dua kali di file **dilewati**, jadi import ulang file yang sama aman. Transaksi yang sudah ada tidak pernah diubah.
-     - Akun dicocokkan lewat nama dengan akun aktif (tidak peka huruf besar/kecil). Jika belum ada, dibuat akun jenis `other` dengan saldo awal 0, karena saldo awal tidak ada di CSV.
+     - Akun dicocokkan lewat nama dengan akun aktif (tidak peka huruf besar/kecil). Akun yang belum ada dibuat dengan jenis & saldo awal dari baris `saldo_awal`; jika tidak ada baris itu (file v1), dibuat jenis `other` dengan saldo awal 0. Akun yang sudah ada tidak diubah.
      - Kategori dicocokkan lewat nama + jenis dengan kategori aktif. Jika belum ada (atau hanya ada versi yang sudah dihapus), dibuat kategori baru dengan ikon `more_horiz` di urutan paling bawah.
      - Seluruh import berjalan dalam **satu database transaction**: jika gagal, tidak ada yang tersimpan.
      - File non-UTF-8 (misal disimpan ulang dari Excel) dibaca sebagai latin1.

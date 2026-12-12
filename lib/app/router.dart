@@ -11,6 +11,8 @@ import '../features/categories/presentation/categories_screen.dart';
 import '../features/categories/presentation/category_form_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/recap/presentation/recap_screen.dart';
+import '../features/settings/presentation/intro_screen.dart';
+import '../features/settings/presentation/settings_providers.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/transactions/presentation/transaction_form_screen.dart';
 import '../features/transactions/presentation/transactions_screen.dart';
@@ -20,6 +22,9 @@ part 'router.g.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
+
+  /// Intro saat aplikasi pertama kali dibuka.
+  static const intro = '/intro';
 
   static const transactions = '/transactions';
   // Form transaksi berada di luar shell (route top-level), karena dibuka
@@ -52,8 +57,17 @@ GoRouter router(Ref ref) {
 
   return GoRouter(
     navigatorKey: rootKey,
-    initialLocation: AppRoutes.home,
+    // Dibaca sekali (bukan watch) agar router tidak dibuat ulang saat
+    // intro selesai; intro sendiri yang berpindah ke Beranda.
+    initialLocation: ref.read(initialPreferencesProvider).onboardingCompleted
+        ? AppRoutes.home
+        : AppRoutes.intro,
     routes: [
+      GoRoute(
+        path: AppRoutes.intro,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const IntroScreen(),
+      ),
       GoRoute(
         path: AppRoutes.newTransaction,
         parentNavigatorKey: rootKey,

@@ -2282,12 +2282,38 @@ class $AppSettingsTable extends AppSettings
     defaultValue: Constant(ThemePreference.system.name),
   ).withConverter<ThemePreference>($AppSettingsTable.$converterthemePreference);
   @override
+  late final GeneratedColumnWithTypeConverter<AppLanguage, String> language =
+      GeneratedColumn<String>(
+        'language',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(AppLanguage.id.name),
+      ).withConverter<AppLanguage>($AppSettingsTable.$converterlanguage);
+  static const VerificationMeta _onboardingCompletedMeta =
+      const VerificationMeta('onboardingCompleted');
+  @override
+  late final GeneratedColumn<bool> onboardingCompleted = GeneratedColumn<bool>(
+    'onboarding_completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("onboarding_completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
     updatedAt,
     deletedAt,
     themePreference,
+    language,
+    onboardingCompleted,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2322,6 +2348,15 @@ class $AppSettingsTable extends AppSettings
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
+    if (data.containsKey('onboarding_completed')) {
+      context.handle(
+        _onboardingCompletedMeta,
+        onboardingCompleted.isAcceptableOrUnknown(
+          data['onboarding_completed']!,
+          _onboardingCompletedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2353,6 +2388,16 @@ class $AppSettingsTable extends AppSettings
           data['${effectivePrefix}theme_preference'],
         )!,
       ),
+      language: $AppSettingsTable.$converterlanguage.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}language'],
+        )!,
+      ),
+      onboardingCompleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}onboarding_completed'],
+      )!,
     );
   }
 
@@ -2365,6 +2410,8 @@ class $AppSettingsTable extends AppSettings
   $converterthemePreference = const EnumNameConverter<ThemePreference>(
     ThemePreference.values,
   );
+  static JsonTypeConverter2<AppLanguage, String, String> $converterlanguage =
+      const EnumNameConverter<AppLanguage>(AppLanguage.values);
 }
 
 class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
@@ -2373,12 +2420,20 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   final ThemePreference themePreference;
+
+  /// Bahasa UI (sejak skema v4).
+  final AppLanguage language;
+
+  /// Intro sudah dilihat (sejak skema v4).
+  final bool onboardingCompleted;
   const AppSettingsRow({
     required this.id,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
     required this.themePreference,
+    required this.language,
+    required this.onboardingCompleted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2394,6 +2449,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         $AppSettingsTable.$converterthemePreference.toSql(themePreference),
       );
     }
+    {
+      map['language'] = Variable<String>(
+        $AppSettingsTable.$converterlanguage.toSql(language),
+      );
+    }
+    map['onboarding_completed'] = Variable<bool>(onboardingCompleted);
     return map;
   }
 
@@ -2406,6 +2467,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ? const Value.absent()
           : Value(deletedAt),
       themePreference: Value(themePreference),
+      language: Value(language),
+      onboardingCompleted: Value(onboardingCompleted),
     );
   }
 
@@ -2422,6 +2485,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       themePreference: $AppSettingsTable.$converterthemePreference.fromJson(
         serializer.fromJson<String>(json['themePreference']),
       ),
+      language: $AppSettingsTable.$converterlanguage.fromJson(
+        serializer.fromJson<String>(json['language']),
+      ),
+      onboardingCompleted: serializer.fromJson<bool>(
+        json['onboardingCompleted'],
+      ),
     );
   }
   @override
@@ -2435,6 +2504,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'themePreference': serializer.toJson<String>(
         $AppSettingsTable.$converterthemePreference.toJson(themePreference),
       ),
+      'language': serializer.toJson<String>(
+        $AppSettingsTable.$converterlanguage.toJson(language),
+      ),
+      'onboardingCompleted': serializer.toJson<bool>(onboardingCompleted),
     };
   }
 
@@ -2444,12 +2517,16 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
     ThemePreference? themePreference,
+    AppLanguage? language,
+    bool? onboardingCompleted,
   }) => AppSettingsRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     themePreference: themePreference ?? this.themePreference,
+    language: language ?? this.language,
+    onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
   );
   AppSettingsRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsRow(
@@ -2460,6 +2537,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       themePreference: data.themePreference.present
           ? data.themePreference.value
           : this.themePreference,
+      language: data.language.present ? data.language.value : this.language,
+      onboardingCompleted: data.onboardingCompleted.present
+          ? data.onboardingCompleted.value
+          : this.onboardingCompleted,
     );
   }
 
@@ -2470,14 +2551,23 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
-          ..write('themePreference: $themePreference')
+          ..write('themePreference: $themePreference, ')
+          ..write('language: $language, ')
+          ..write('onboardingCompleted: $onboardingCompleted')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, createdAt, updatedAt, deletedAt, themePreference);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    themePreference,
+    language,
+    onboardingCompleted,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2486,7 +2576,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
-          other.themePreference == this.themePreference);
+          other.themePreference == this.themePreference &&
+          other.language == this.language &&
+          other.onboardingCompleted == this.onboardingCompleted);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -2495,6 +2587,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
   final Value<ThemePreference> themePreference;
+  final Value<AppLanguage> language;
+  final Value<bool> onboardingCompleted;
   final Value<int> rowid;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
@@ -2502,6 +2596,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.themePreference = const Value.absent(),
+    this.language = const Value.absent(),
+    this.onboardingCompleted = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppSettingsCompanion.insert({
@@ -2510,6 +2606,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.themePreference = const Value.absent(),
+    this.language = const Value.absent(),
+    this.onboardingCompleted = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   static Insertable<AppSettingsRow> custom({
@@ -2518,6 +2616,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
     Expression<String>? themePreference,
+    Expression<String>? language,
+    Expression<bool>? onboardingCompleted,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2526,6 +2626,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (themePreference != null) 'theme_preference': themePreference,
+      if (language != null) 'language': language,
+      if (onboardingCompleted != null)
+        'onboarding_completed': onboardingCompleted,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2536,6 +2639,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
     Value<ThemePreference>? themePreference,
+    Value<AppLanguage>? language,
+    Value<bool>? onboardingCompleted,
     Value<int>? rowid,
   }) {
     return AppSettingsCompanion(
@@ -2544,6 +2649,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
       themePreference: themePreference ?? this.themePreference,
+      language: language ?? this.language,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2570,6 +2677,14 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
         ),
       );
     }
+    if (language.present) {
+      map['language'] = Variable<String>(
+        $AppSettingsTable.$converterlanguage.toSql(language.value),
+      );
+    }
+    if (onboardingCompleted.present) {
+      map['onboarding_completed'] = Variable<bool>(onboardingCompleted.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2584,6 +2699,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('themePreference: $themePreference, ')
+          ..write('language: $language, ')
+          ..write('onboardingCompleted: $onboardingCompleted, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4531,6 +4648,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
       Value<ThemePreference> themePreference,
+      Value<AppLanguage> language,
+      Value<bool> onboardingCompleted,
       Value<int> rowid,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
@@ -4540,6 +4659,8 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
       Value<ThemePreference> themePreference,
+      Value<AppLanguage> language,
+      Value<bool> onboardingCompleted,
       Value<int> rowid,
     });
 
@@ -4577,6 +4698,17 @@ class $$AppSettingsTableFilterComposer
     column: $table.themePreference,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<AppLanguage, AppLanguage, String>
+  get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get onboardingCompleted => $composableBuilder(
+    column: $table.onboardingCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -4612,6 +4744,16 @@ class $$AppSettingsTableOrderingComposer
     column: $table.themePreference,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get onboardingCompleted => $composableBuilder(
+    column: $table.onboardingCompleted,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -4638,6 +4780,14 @@ class $$AppSettingsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<ThemePreference, String>
   get themePreference => $composableBuilder(
     column: $table.themePreference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<AppLanguage, String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<bool> get onboardingCompleted => $composableBuilder(
+    column: $table.onboardingCompleted,
     builder: (column) => column,
   );
 }
@@ -4678,6 +4828,8 @@ class $$AppSettingsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<ThemePreference> themePreference = const Value.absent(),
+                Value<AppLanguage> language = const Value.absent(),
+                Value<bool> onboardingCompleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
@@ -4685,6 +4837,8 @@ class $$AppSettingsTableTableManager
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 themePreference: themePreference,
+                language: language,
+                onboardingCompleted: onboardingCompleted,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4694,6 +4848,8 @@ class $$AppSettingsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<ThemePreference> themePreference = const Value.absent(),
+                Value<AppLanguage> language = const Value.absent(),
+                Value<bool> onboardingCompleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
@@ -4701,6 +4857,8 @@ class $$AppSettingsTableTableManager
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 themePreference: themePreference,
+                language: language,
+                onboardingCompleted: onboardingCompleted,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

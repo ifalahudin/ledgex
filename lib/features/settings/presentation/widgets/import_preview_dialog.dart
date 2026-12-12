@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/utils/finance_labels.dart';
+import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/l10n/common_l10n.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/csv_import.dart';
+import '../settings_l10n.dart';
 
 /// Ringkasan import sebelum disetujui. Mengembalikan `true` jika user
 /// menekan "Import".
@@ -21,58 +24,62 @@ class ImportPreviewDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final accounts = preview.newAccounts;
+    final accounts = [
+      for (final a in preview.newAccounts)
+        '${a.name} (${l10n.initialBalanceOf(CurrencyFormatter.rupiah(a.initialBalance))})',
+    ];
     final categories = [
-      for (final c in preview.newCategories) '${c.name} (${c.type.label})',
+      for (final c in preview.newCategories)
+        '${c.name} (${l10n.categoryType(c.type)})',
     ];
 
     return AlertDialog(
-      title: const Text('Import transaksi?'),
+      title: Text(l10n.importPreviewTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${preview.newCount} transaksi baru akan ditambahkan.',
+              l10n.newTransactions(preview.newCount),
               style: theme.textTheme.bodyLarge,
             ),
             if (preview.duplicateCount > 0) ...[
               const SizedBox(height: 8),
               Text(
-                '${preview.duplicateCount} transaksi dilewati karena sudah '
-                'ada.',
+                l10n.duplicatesSkipped(preview.duplicateCount),
                 style: muted,
               ),
             ],
             if (accounts.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('Akun baru (saldo awal Rp0):', style: muted),
+              Text(l10n.newAccountsLabel, style: muted),
               const SizedBox(height: 4),
-              Text(accounts.join(', ')),
+              Text(accounts.join('\n')),
             ],
             if (categories.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('Kategori baru:', style: muted),
+              Text(l10n.newCategoriesLabel, style: muted),
               const SizedBox(height: 4),
               Text(categories.join(', ')),
             ],
             const SizedBox(height: 16),
-            Text('Transaksi yang sudah ada tidak diubah.', style: muted),
+            Text(l10n.existingUnchanged, style: muted),
           ],
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Batal'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Import'),
+          child: Text(l10n.importAction),
         ),
       ],
     );

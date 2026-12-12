@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/providers/selected_month_provider.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/month_range.dart';
 import '../../../core/widgets/month_navigator.dart';
 import '../domain/budget.dart';
+import 'budget_l10n.dart';
 import 'budget_providers.dart';
 import 'widgets/budget_category_tile.dart';
 import 'widgets/budget_empty_state.dart';
@@ -24,10 +26,11 @@ class BudgetScreen extends ConsumerWidget {
     final monthNotifier = ref.read(selectedMonthProvider.notifier);
     final budget = ref.watch(monthlyBudgetProvider);
     final previousCount = ref.watch(previousMonthBudgetCountProvider);
+    final l10n = context.l10n;
 
     final Widget content;
     if (budget.hasError || previousCount.hasError) {
-      content = const Center(child: Text('Gagal memuat budget'));
+      content = Center(child: Text(l10n.budgetLoadError));
     } else if ((budget.value, previousCount.value) case (
       final b?,
       final prev?,
@@ -40,7 +43,7 @@ class BudgetScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Budget')),
+      appBar: AppBar(title: Text(l10n.budgetTitle)),
       body: Column(
         children: [
           Padding(
@@ -67,6 +70,7 @@ class _BudgetList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final total = budget.total;
+    final l10n = context.l10n;
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -90,11 +94,11 @@ class _BudgetList extends StatelessWidget {
             color: theme.colorScheme.surfaceContainerLow,
             child: ListTile(
               contentPadding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
-              title: const Text('Belum ada budget total'),
-              subtitle: const Text('Batas semua pengeluaran bulan ini.'),
+              title: Text(l10n.noTotalBudget),
+              subtitle: Text(l10n.totalBudgetHint),
               trailing: TextButton(
                 onPressed: () => context.push(AppRoutes.newTotalBudget),
-                child: const Text('Atur'),
+                child: Text(l10n.setUp),
               ),
             ),
           ),
@@ -109,7 +113,7 @@ class _BudgetList extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    'Per Kategori',
+                    l10n.perCategory,
                     style: theme.textTheme.titleMedium?.withWeight(
                       FontWeight.w600,
                     ),
@@ -119,8 +123,10 @@ class _BudgetList extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
                     child: Text(
-                      'Dialokasikan ${CurrencyFormatter.rupiah(budget.allocated)} '
-                      'dari ${CurrencyFormatter.rupiah(total.limit)}',
+                      l10n.allocated(
+                        CurrencyFormatter.rupiah(budget.allocated),
+                        CurrencyFormatter.rupiah(total.limit),
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -139,7 +145,7 @@ class _BudgetList extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'Jumlah budget kategori melebihi budget total.',
+                            l10n.overAllocated,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -152,11 +158,7 @@ class _BudgetList extends StatelessWidget {
                 if (budget.categories.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-                    child: Text(
-                      'Belum ada budget per kategori. Tekan "Tambah Budget" '
-                      'untuk membatasi kategori tertentu.',
-                      style: muted,
-                    ),
+                    child: Text(l10n.noCategoryBudgets, style: muted),
                   ),
                 for (final b in budget.categories)
                   BudgetCategoryTile(

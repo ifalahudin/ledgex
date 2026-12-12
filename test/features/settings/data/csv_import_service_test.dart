@@ -24,6 +24,11 @@ TransactionCsvRow expense(
   categoryName: category,
 );
 
+CsvBackup backupOf(
+  List<TransactionCsvRow> rows, {
+  List<AccountCsvRow> accounts = const [],
+}) => CsvBackup(accounts: accounts, transactions: rows);
+
 void main() {
   late AppDatabase db;
   late CsvImportService importer;
@@ -45,14 +50,14 @@ void main() {
       expense('t1', 15000, account: ' tunai ', category: 'MAKAN & minum'),
     ];
 
-    final preview = await importer.preview(rows);
+    final preview = await importer.preview(backupOf(rows));
     expect(preview.newCount, 1);
     expect(preview.newAccounts, isEmpty);
     expect(preview.newCategories, isEmpty);
     // Pratinjau tidak menulis apa pun.
     expect(await db.select(db.transactions).get(), isEmpty);
 
-    await importer.apply(rows);
+    await importer.apply(backupOf(rows));
     final saved = await db.select(db.transactions).getSingle();
     expect(saved.id, 't1');
     expect(saved.amount, 15000);
@@ -82,14 +87,17 @@ void main() {
       ),
     ];
 
-    final preview = await importer.preview(rows);
-    expect(preview.newAccounts, ['BCA', 'GoPay']);
+    final preview = await importer.preview(backupOf(rows));
+    expect(preview.newAccounts, [
+      (name: 'BCA', type: AccountType.other, initialBalance: 0),
+      (name: 'GoPay', type: AccountType.other, initialBalance: 0),
+    ]);
     expect(preview.newCategories, [
       (name: 'Kopi', type: CategoryType.expense),
       (name: 'Kopi', type: CategoryType.income),
     ]);
 
-    final done = await importer.apply(rows);
+    final done = await importer.apply(backupOf(rows));
     expect(done.newCount, 4);
 
     final accounts = await (db.select(
@@ -118,9 +126,9 @@ void main() {
   });
 
   test('skips existing ids, deleted ones, and repeats in the file', () async {
-    await importer.apply([expense('t1', 1000)]);
+    await importer.apply(backupOf([expense('t1', 1000)]));
     final repo = DriftTransactionRepository(db);
-    await importer.apply([expense('gone', 5000)]);
+    await importer.apply(backupOf([expense('gone', 5000)]));
     await repo.deleteTransaction('gone');
 
     final rows = [
@@ -129,14 +137,14 @@ void main() {
       expense('t2', 2000),
       expense('t2', 2000),
     ];
-    final preview = await importer.preview(rows);
+    final preview = await importer.preview(backupOf(rows));
     expect(preview.total, 4);
     expect(preview.newCount, 1);
     expect(preview.duplicateCount, 3);
 
-    await importer.apply(rows);
+    await importer.apply(backupOf(rows));
     // Import file yang sama lagi tidak menambah apa-apa.
-    expect((await importer.apply(rows)).newCount, 0);
+    expect((await importer.apply(backupOf(rows))).newCount, 0);
     expect(await balances(), {'Tunai': -3000});
   });
 
@@ -148,25 +156,97 @@ void main() {
       CategoriesCompanion(deletedAt: Value(DateTime.now())),
     );
 
-    final preview = await importer.preview([
-      expense('t1', 1000, category: 'Hiburan'),
-    ]);
+    final preview = await importer.preview(
+      backupOf([expense('t1', 1000, category: 'Hiburan')]),
+    );
     expect(preview.newCategories, [
       (name: 'Hiburan', type: CategoryType.expense),
     ]);
   });
 
+  test('creates accounts from initial balance rows (v2)', () async {
+    final backup = backupOf(
+      [expense('t1', 1000, account: 'Kartu Kredit')],
+      accounts: const [
+        AccountCsvRow(
+          id: 'x1',
+          name: 'Kartu Kredit',
+          type: AccountType.bank,
+          initialBalance: -2000000,
+        ),
+        // Tidak dipakai transaksi mana pun, tetap dibuat.
+        AccountCsvRow(
+          id: 'x2',
+          name: 'Tabungan',
+          type: AccountType.other,
+          initialBalance: 750000,
+        ),
+        // Sudah ada: saldo awal yang ada tidak diubah.
+        AccountCsvRow(
+          id: 'x3',
+          name: 'TUNAI',
+          type: AccountType.cash,
+          initialBalance: 999,
+        ),
+      ],
+    );
+
+    final preview = await importer.preview(backup);
+    expect(preview.accountRows, 3);
+    expect(preview.newAccounts, [
+      (name: 'Kartu Kredit', type: AccountType.bank, initialBalance: -2000000),
+      (name: 'Tabungan', type: AccountType.other, initialBalance: 750000),
+    ]);
+
+    await importer.apply(backup);
+    expect(await balances(), {
+      'Tunai': 0,
+      'Kartu Kredit': -2001000,
+      'Tabungan': 750000,
+    });
+  });
+
+  test('a file with only new accounts still counts as a change', () async {
+    final preview = await importer.preview(
+      backupOf(
+        const [],
+        accounts: const [
+          AccountCsvRow(
+            id: 'x',
+            name: 'GoPay',
+            type: AccountType.ewallet,
+            initialBalance: 0,
+          ),
+        ],
+      ),
+    );
+    expect(preview.isEmpty, isFalse);
+    expect(preview.hasChanges, isTrue);
+  });
+
   test('export -> import into an empty database restores everything', () async {
     final source = AppDatabase(NativeDatabase.memory());
     addTearDown(source.close);
-    final sourceImporter = CsvImportService(source);
-    await sourceImporter.apply([
-      expense('a', 15000, date: DateTime(2026, 11, 30, 20, 5)),
-      expense('b', 27500, account: 'BCA', category: 'Kopi'),
-    ]);
+    await CsvImportService(source).apply(
+      backupOf(
+        [
+          expense('a', 15000, date: DateTime(2026, 11, 30, 20, 5)),
+          expense('b', 27500, account: 'BCA', category: 'Kopi'),
+        ],
+        accounts: const [
+          AccountCsvRow(
+            id: 'bca',
+            name: 'BCA',
+            type: AccountType.bank,
+            initialBalance: 1000000,
+          ),
+        ],
+      ),
+    );
 
     final csv = TransactionCsv.encode(
-      await DriftTransactionRepository(source).allTransactions(),
+      accounts: await DriftAccountRepository(source).watchAccounts().first,
+      transactions: await DriftTransactionRepository(source).allTransactions(),
     );
     await importer.apply(TransactionCsv.decode(csv));
 
@@ -177,5 +257,11 @@ void main() {
     ]);
     expect(restored.first.date, DateTime(2026, 11, 30, 20, 5));
     expect(restored.last.categoryName, 'Kopi');
+    // Saldo awal & jenis akun ikut kembali, jadi saldonya sama persis.
+    expect(await balances(), {'Tunai': -15000, 'BCA': 1000000 - 27500});
+    final bca = await (db.select(
+      db.accounts,
+    )..where((a) => a.name.equals('BCA'))).getSingle();
+    expect(bca.type, AccountType.bank);
   });
 }

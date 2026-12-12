@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/providers/selected_month_provider.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
@@ -12,6 +13,7 @@ import '../../../core/widgets/month_navigator.dart';
 import '../../../core/widgets/transaction_tile.dart';
 import '../domain/transaction.dart';
 import 'transaction_providers.dart';
+import 'transactions_l10n.dart';
 
 /// Daftar transaksi per bulan, dikelompokkan per hari.
 /// Tombol "Tambah Transaksi" ada di `AppShell`.
@@ -23,9 +25,10 @@ class TransactionsScreen extends ConsumerWidget {
     final month = ref.watch(selectedMonthProvider);
     final monthNotifier = ref.read(selectedMonthProvider.notifier);
     final transactions = ref.watch(monthTransactionsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Transaksi')),
+      appBar: AppBar(title: Text(l10n.transactionsTitle)),
       body: Column(
         children: [
           Padding(
@@ -38,13 +41,14 @@ class TransactionsScreen extends ConsumerWidget {
           ),
           Expanded(
             child: switch (transactions.value) {
-              final List<TransactionDetails> list when list.isEmpty =>
-                const Center(child: Text('Belum ada transaksi di bulan ini')),
+              final List<TransactionDetails> list when list.isEmpty => Center(
+                child: Text(l10n.noTransactionsThisMonth),
+              ),
               final List<TransactionDetails> list => _DayList(
                 days: groupByDay(list),
               ),
-              null when transactions.hasError => const Center(
-                child: Text('Gagal memuat transaksi'),
+              null when transactions.hasError => Center(
+                child: Text(l10n.transactionsLoadError),
               ),
               null => const Center(child: CircularProgressIndicator()),
             },

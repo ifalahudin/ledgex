@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ledgex/core/database/app_database.dart';
 import 'package:ledgex/core/domain/settings_enums.dart';
 import 'package:ledgex/features/settings/data/drift_settings_repository.dart';
+import 'package:ledgex/features/settings/domain/app_preferences.dart';
 
 void main() {
   late AppDatabase db;
@@ -14,23 +15,44 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('defaults to light when nothing is stored', () async {
-    expect(await repo.readThemePreference(), ThemePreference.light);
-    expect(await repo.watchThemePreference().first, ThemePreference.light);
+  test('defaults: light, Indonesian, intro not seen', () async {
+    const expected = AppPreferences(
+      theme: ThemePreference.light,
+      language: AppLanguage.id,
+      onboardingCompleted: false,
+    );
+    expect(await repo.readPreferences(), expected);
+    expect(await repo.watchPreferences().first, expected);
   });
 
-  test('stores the preference in a single row', () async {
+  test('stores every setting in a single row', () async {
     await repo.setThemePreference(ThemePreference.dark);
-    expect(await repo.readThemePreference(), ThemePreference.dark);
+    await repo.setLanguage(AppLanguage.en);
+    await repo.completeOnboarding();
+    expect(
+      await repo.readPreferences(),
+      const AppPreferences(
+        theme: ThemePreference.dark,
+        language: AppLanguage.en,
+        onboardingCompleted: true,
+      ),
+    );
 
     await repo.setThemePreference(ThemePreference.light);
-    expect(await repo.readThemePreference(), ThemePreference.light);
+    expect((await repo.readPreferences()).theme, ThemePreference.light);
     expect(await db.select(db.appSettings).get(), hasLength(1));
+  });
+
+  test('the first write keeps the light default for the theme', () async {
+    // Kolom tema punya DEFAULT 'system' di skema; repository harus menulis
+    // default aplikasi (terang) saat yang diubah bukan tema.
+    await repo.setLanguage(AppLanguage.en);
+    expect((await repo.readPreferences()).theme, ThemePreference.light);
   });
 
   test('stream emits changes', () async {
     final expectation = expectLater(
-      repo.watchThemePreference(),
+      repo.watchPreferences().map((p) => p.theme),
       emitsInOrder([ThemePreference.light, ThemePreference.dark]),
     );
     await Future<void>.delayed(Duration.zero);

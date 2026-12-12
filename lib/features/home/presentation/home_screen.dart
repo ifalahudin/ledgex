@@ -6,10 +6,13 @@ import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/strings.dart';
 import '../../../core/domain/amount_change.dart';
+import '../../../core/l10n/app_l10n.dart';
+import '../../../core/l10n/common_l10n.dart';
 import '../../../core/providers/selected_month_provider.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/month_range.dart';
 import '../../../core/widgets/month_navigator.dart';
+import 'home_l10n.dart';
 import 'home_providers.dart';
 import 'widgets/budget_snapshot_card.dart';
 import 'widgets/category_breakdown_card.dart';
@@ -31,9 +34,10 @@ class HomeScreen extends ConsumerWidget {
     final budget = ref.watch(homeBudgetProvider);
     final previous = ref.watch(previousMonthSummaryProvider);
     final finance = context.financeColors;
+    final l10n = context.l10n;
 
     if (summary.hasError || recent.hasError) {
-      return const _Shell(child: Center(child: Text('Gagal memuat data')));
+      return _Shell(child: Center(child: Text(l10n.loadError)));
     }
     final s = summary.value;
     final r = recent.value;
@@ -75,19 +79,19 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 12),
             ],
           CategoryBreakdownCard(
-            title: 'Pengeluaran',
+            title: l10n.expenseLabel,
             totals: s.expenseByCategory,
             total: s.expense,
             color: finance.expense,
-            emptyText: 'Belum ada pengeluaran bulan ini.',
+            emptyText: l10n.noExpensesThisMonth,
           ),
           const SizedBox(height: 12),
           CategoryBreakdownCard(
-            title: 'Pemasukan',
+            title: l10n.incomeLabel,
             totals: s.incomeByCategory,
             total: s.income,
             color: finance.income,
-            emptyText: 'Belum ada pemasukan bulan ini.',
+            emptyText: l10n.noIncomeThisMonth,
           ),
           const SizedBox(height: 12),
           RecentTransactionsCard(transactions: r),
@@ -110,7 +114,7 @@ class _Shell extends StatelessWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Pengaturan',
+            tooltip: context.l10n.settingsTooltip,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push(AppRoutes.settings),
           ),

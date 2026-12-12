@@ -3,6 +3,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:ledgex/core/database/app_database.dart';
+import 'package:ledgex/core/domain/settings_enums.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'generated/schema.dart';
@@ -75,4 +76,24 @@ void main() {
     expect(await db.select(db.appSettings).get(), isEmpty);
     await db.close();
   });
+
+  test(
+    'v3 -> v4 keeps the saved theme; language & intro get defaults',
+    () async {
+      final schema = await verifier.schemaAt(3);
+      schema.rawDatabase.execute('''
+      INSERT INTO app_settings (id, created_at, updated_at, theme_preference)
+        VALUES ('s', 1, 1, 'dark');
+    ''');
+
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 4);
+
+      final row = await db.select(db.appSettings).getSingle();
+      expect(row.themePreference, ThemePreference.dark);
+      expect(row.language, AppLanguage.id);
+      expect(row.onboardingCompleted, isFalse);
+      await db.close();
+    },
+  );
 }

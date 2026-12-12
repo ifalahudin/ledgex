@@ -4,13 +4,13 @@ import 'package:intl/intl.dart';
 
 import '../../../core/domain/finance_enums.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../accounts/domain/account.dart';
 import '../../transactions/domain/transaction.dart';
 
 part 'transaction_csv.freezed.dart';
 
-/// Satu baris CSV backup yang sudah dibaca (untuk import/restore nanti).
-/// Akun & kategori dirujuk lewat **nama**, karena itu yang bisa dipetakan
-/// ulang ke database lain.
+/// Satu transaksi dari CSV backup. Akun & kategori dirujuk lewat **nama**,
+/// karena itu yang bisa dipetakan ulang ke database lain.
 @freezed
 abstract class TransactionCsvRow with _$TransactionCsvRow {
   const factory TransactionCsvRow({
@@ -27,22 +27,81 @@ abstract class TransactionCsvRow with _$TransactionCsvRow {
   }) = _TransactionCsvRow;
 }
 
-/// Baris CSV tidak sesuai format. [line] dihitung dari 1 (header = 1).
-class TransactionCsvFormatException implements Exception {
-  const TransactionCsvFormatException(this.line, this.message);
+/// Saldo awal satu akun dari CSV backup (baris `saldo_awal`, sejak v2).
+@freezed
+abstract class AccountCsvRow with _$AccountCsvRow {
+  const factory AccountCsvRow({
+    required String id,
+    required String name,
+    required AccountType type,
 
-  final int line;
-  final String message;
-
-  @override
-  String toString() => 'Baris $line: $message';
+    /// Rupiah; boleh 0 atau negatif (utang).
+    required int initialBalance,
+  }) = _AccountCsvRow;
 }
 
-/// Format CSV backup transaksi (versi 1).
+/// Isi satu file CSV backup.
+@freezed
+abstract class CsvBackup with _$CsvBackup {
+  const factory CsvBackup({
+    /// Kosong untuk file versi 1.
+    @Default(<AccountCsvRow>[]) List<AccountCsvRow> accounts,
+    @Default(<TransactionCsvRow>[]) List<TransactionCsvRow> transactions,
+  }) = _CsvBackup;
+}
+
+/// Jenis kesalahan format; teksnya disusun di layer presentation agar bisa
+/// diterjemahkan.
+enum CsvError {
+  emptyFile,
+  header,
+
+  /// [TransactionCsvFormatException.value] = jumlah kolom yang ada.
+  columnCount,
+  emptyId,
+  date,
+  time,
+  type,
+  amountFormat,
+  amountNotPositive,
+  emptyAccount,
+
+  /// [TransactionCsvFormatException.value] = nama kolom.
+  nameTooLong,
+  noteTooLong,
+  transferNeedsTarget,
+  transferHasCategory,
+  sameAccount,
+
+  /// [TransactionCsvFormatException.value] = jenis transaksi.
+  categoryRequired,
+  targetOnlyForTransfer,
+  accountType,
+
+  /// [TransactionCsvFormatException.value] = nama akun.
+  duplicateAccount,
+}
+
+/// Baris CSV tidak sesuai format. [line] dihitung dari 1 (header = 1).
+/// [value] berisi isi sel yang salah (jika relevan).
+class TransactionCsvFormatException implements Exception {
+  const TransactionCsvFormatException(this.line, this.kind, [this.value]);
+
+  final int line;
+  final CsvError kind;
+  final String? value;
+
+  @override
+  String toString() =>
+      'TransactionCsvFormatException(line $line, ${kind.name}'
+      '${value == null ? '' : ', "$value"'})';
+}
+
+/// Format CSV backup Ledgex (versi 2).
 ///
 /// - UTF-8 dengan BOM (agar Excel membaca huruf non-ASCII dengan benar),
 ///   pemisah koma, baris diakhiri `\r\n` (RFC 4180).
-/// - Kolom tetap, urutan sesuai [header]:
+/// - Kolom tetap, urutan sesuai [header]. Baris transaksi:
 ///   - `id`: UUID transaksi (untuk mencegah duplikat saat restore).
 ///   - `tanggal`: `dd-MM-yyyy`, misal `31-12-2026`.
 ///   - `jam`: `HH:mm` (24 jam, waktu lokal).
@@ -50,6 +109,13 @@ class TransactionCsvFormatException implements Exception {
 ///   - `nominal`: bilangan bulat Rupiah > 0 tanpa `Rp` / titik ribuan.
 ///   - `akun`, `akun_tujuan` (hanya transfer), `kategori` (bukan transfer),
 ///     `catatan`: teks; kosong = tidak ada.
+/// - **v2**: baris `jenis` = [accountRowType] (`saldo_awal`), satu per akun,
+///   ditulis sebelum transaksi:
+///   - `id`: UUID akun; `tanggal`, `jam`, `akun_tujuan`, `catatan` kosong.
+///   - `nominal`: saldo awal; bilangan bulat, boleh 0 atau negatif.
+///   - `akun`: nama akun; `kategori`: jenis akun (`cash` / `bank` /
+///     `ewallet` / `other`).
+/// - File v1 (tanpa baris `saldo_awal`) tetap valid sebagai v2.
 ///
 /// **Jangan** mengubah urutan/nama kolom tanpa menaikkan versi format.
 abstract final class TransactionCsv {
@@ -65,17 +131,36 @@ abstract final class TransactionCsv {
     'catatan',
   ];
 
+  /// Nilai kolom `jenis` untuk baris saldo awal akun.
+  static const accountRowType = 'saldo_awal';
+
   static const maxNameLength = 50;
   static const maxNoteLength = 255;
 
   static final _encoder = Csv(addBom: true);
   static final _decoder = Csv(autoDetect: false);
   static final _time = DateFormat('HH:mm');
+  static final _timeShape = RegExp(r'^\d{2}:\d{2}$');
 
-  /// Mengubah [transactions] menjadi isi file CSV (dengan header).
-  static String encode(Iterable<TransactionDetails> transactions) {
+  /// Mengubah akun & transaksi menjadi isi file CSV (dengan header).
+  static String encode({
+    Iterable<Account> accounts = const [],
+    required Iterable<TransactionDetails> transactions,
+  }) {
     return _encoder.encode([
       header,
+      for (final a in accounts)
+        [
+          a.id,
+          '',
+          '',
+          accountRowType,
+          a.initialBalance,
+          a.name,
+          '',
+          a.type.name,
+          '',
+        ],
       for (final t in transactions)
         [
           t.id,
@@ -91,22 +176,41 @@ abstract final class TransactionCsv {
     ]);
   }
 
-  /// Membaca isi file CSV backup. Throws [TransactionCsvFormatException]
-  /// jika header atau salah satu baris tidak sesuai format.
-  static List<TransactionCsvRow> decode(String content) {
+  /// Membaca isi file CSV backup (v1 atau v2). Throws
+  /// [TransactionCsvFormatException] jika header atau salah satu baris tidak
+  /// sesuai format.
+  static CsvBackup decode(String content) {
     final text = content.startsWith('﻿') ? content.substring(1) : content;
     final rows = _decoder.decode(text);
     if (rows.isEmpty) {
-      throw const TransactionCsvFormatException(1, 'File kosong');
+      throw const TransactionCsvFormatException(1, CsvError.emptyFile);
     }
     final head = rows.first.map((c) => '$c'.trim()).toList();
     if (!_sameColumns(head)) {
-      throw TransactionCsvFormatException(
-        1,
-        'Header harus: ${header.join(',')}',
-      );
+      throw const TransactionCsvFormatException(1, CsvError.header);
     }
-    return [for (final (i, row) in rows.skip(1).indexed) _parseRow(row, i + 2)];
+
+    final accounts = <AccountCsvRow>[];
+    final accountNames = <String>{};
+    final transactions = <TransactionCsvRow>[];
+    for (final (i, raw) in rows.skip(1).indexed) {
+      final line = i + 2;
+      final cells = _cells(raw, line);
+      if (cells[3] == accountRowType) {
+        final account = _parseAccount(cells, line);
+        if (!accountNames.add(account.name.toLowerCase())) {
+          throw TransactionCsvFormatException(
+            line,
+            CsvError.duplicateAccount,
+            account.name,
+          );
+        }
+        accounts.add(account);
+      } else {
+        transactions.add(_parseTransaction(cells, line));
+      }
+    }
+    return CsvBackup(accounts: accounts, transactions: transactions);
   }
 
   static bool _sameColumns(List<String> head) {
@@ -117,44 +221,69 @@ abstract final class TransactionCsv {
     return true;
   }
 
-  static TransactionCsvRow _parseRow(List<dynamic> raw, int line) {
+  static List<String> _cells(List<dynamic> raw, int line) {
     if (raw.length != header.length) {
       throw TransactionCsvFormatException(
         line,
-        'Jumlah kolom ${raw.length}, seharusnya ${header.length}',
+        CsvError.columnCount,
+        '${raw.length}',
       );
     }
-    final cells = [for (final c in raw) '$c'.trim()];
-    String? optional(int i) => cells[i].isEmpty ? null : cells[i];
-    Never fail(String message) =>
-        throw TransactionCsvFormatException(line, message);
+    return [for (final c in raw) '$c'.trim()];
+  }
 
-    final id = optional(0) ?? fail('id kosong');
+  static AccountCsvRow _parseAccount(List<String> cells, int line) {
+    Never fail(CsvError kind, [String? value]) =>
+        throw TransactionCsvFormatException(line, kind, value);
+
+    final id = cells[0].isEmpty ? fail(CsvError.emptyId) : cells[0];
+    // Saldo awal boleh 0 atau negatif, tapi tetap tanpa titik/desimal.
+    final balance = RegExp(r'^-?\d+$').hasMatch(cells[4])
+        ? int.parse(cells[4])
+        : fail(CsvError.amountFormat, cells[4]);
+    final name = cells[5].isEmpty ? fail(CsvError.emptyAccount) : cells[5];
+    if (name.length > maxNameLength) fail(CsvError.nameTooLong, 'akun');
+    final type =
+        AccountType.values.asNameMap()[cells[7]] ??
+        fail(CsvError.accountType, cells[7]);
+
+    return AccountCsvRow(
+      id: id,
+      name: name,
+      type: type,
+      initialBalance: balance,
+    );
+  }
+
+  static TransactionCsvRow _parseTransaction(List<String> cells, int line) {
+    String? optional(int i) => cells[i].isEmpty ? null : cells[i];
+    Never fail(CsvError kind, [String? value]) =>
+        throw TransactionCsvFormatException(line, kind, value);
+
+    final id = optional(0) ?? fail(CsvError.emptyId);
 
     final day =
         DateFormatter.tryParseNumeric(cells[1]) ??
-        fail('tanggal "${cells[1]}" harus berformat dd-MM-yyyy');
+        fail(CsvError.date, cells[1]);
     final DateTime time;
     try {
-      if (!RegExp(r'^\d{2}:\d{2}$').hasMatch(cells[2])) {
-        throw const FormatException();
-      }
+      if (!_timeShape.hasMatch(cells[2])) throw const FormatException();
       time = _time.parseStrict(cells[2]);
     } on FormatException {
-      fail('jam "${cells[2]}" harus berformat HH:mm');
+      fail(CsvError.time, cells[2]);
     }
 
     final type =
         TransactionType.values.asNameMap()[cells[3]] ??
-        fail('jenis "${cells[3]}" tidak dikenal');
+        fail(CsvError.type, cells[3]);
 
     // Hanya digit: menolak "Rp", titik ribuan, desimal, atau tanda minus.
     final amount = RegExp(r'^\d+$').hasMatch(cells[4])
         ? int.parse(cells[4])
-        : fail('nominal "${cells[4]}" harus bilangan bulat tanpa titik');
-    if (amount <= 0) fail('nominal harus lebih dari 0');
+        : fail(CsvError.amountFormat, cells[4]);
+    if (amount <= 0) fail(CsvError.amountNotPositive);
 
-    final account = optional(5) ?? fail('akun kosong');
+    final account = optional(5) ?? fail(CsvError.emptyAccount);
     final toAccount = optional(6);
     final category = optional(7);
     final note = optional(8);
@@ -165,21 +294,21 @@ abstract final class TransactionCsv {
       ('kategori', category),
     ]) {
       if (value != null && value.length > maxNameLength) {
-        fail('$column lebih dari $maxNameLength karakter');
+        fail(CsvError.nameTooLong, column);
       }
     }
     if (note != null && note.length > maxNoteLength) {
-      fail('catatan lebih dari $maxNoteLength karakter');
+      fail(CsvError.noteTooLong);
     }
     if (type == TransactionType.transfer) {
-      if (toAccount == null) fail('transfer wajib punya akun_tujuan');
-      if (category != null) fail('transfer tidak boleh punya kategori');
+      if (toAccount == null) fail(CsvError.transferNeedsTarget);
+      if (category != null) fail(CsvError.transferHasCategory);
       if (toAccount.toLowerCase() == account.toLowerCase()) {
-        fail('akun_tujuan tidak boleh sama dengan akun');
+        fail(CsvError.sameAccount);
       }
     } else {
-      if (category == null) fail('${cells[3]} wajib punya kategori');
-      if (toAccount != null) fail('akun_tujuan hanya untuk transfer');
+      if (category == null) fail(CsvError.categoryRequired, cells[3]);
+      if (toAccount != null) fail(CsvError.targetOnlyForTransfer);
     }
 
     return TransactionCsvRow(

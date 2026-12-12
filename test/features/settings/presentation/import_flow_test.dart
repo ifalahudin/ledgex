@@ -30,7 +30,9 @@ void main() {
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
-          pickBackupFileProvider.overrideWithValue(() async => picked),
+          pickBackupFileProvider.overrideWithValue(
+            ({required dialogTitle}) async => picked,
+          ),
         ],
         child: const LedgexApp(),
       ),
@@ -66,7 +68,7 @@ void main() {
     await tapImport(tester);
     expect(find.text('Import transaksi?'), findsOneWidget);
     expect(find.text('2 transaksi baru akan ditambahkan.'), findsOneWidget);
-    expect(find.text('BCA'), findsOneWidget); // akun baru
+    expect(find.text('BCA (saldo awal Rp0)'), findsOneWidget); // akun baru
     expect(find.text('Kopi (Pengeluaran)'), findsOneWidget); // kategori baru
 
     // Batal: tidak ada yang ditulis.

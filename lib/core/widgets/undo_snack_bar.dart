@@ -12,6 +12,9 @@ void showUndoSnackBar(
   ScaffoldMessengerState messenger, {
   required String message,
   required VoidCallback onUndo,
+
+  /// Teks tombol, misal `context.l10n.undo`.
+  required String label,
 }) {
   messenger
     ..hideCurrentSnackBar()
@@ -22,7 +25,7 @@ void showUndoSnackBar(
         // SnackBar ber-aksi defaultnya menetap sampai ditutup; kita ingin
         // tetap hilang sendiri.
         persist: false,
-        action: SnackBarAction(label: 'Urungkan', onPressed: onUndo),
+        action: SnackBarAction(label: label, onPressed: onUndo),
       ),
     );
 }

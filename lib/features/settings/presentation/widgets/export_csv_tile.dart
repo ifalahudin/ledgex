@@ -1,22 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/app_l10n.dart';
 import '../backup_providers.dart';
+import '../settings_l10n.dart';
 
-/// Tombol export semua transaksi ke CSV, lalu buka share sheet.
+/// Tombol export semua akun & transaksi ke CSV, lalu buka share sheet.
 class ExportCsvTile extends ConsumerWidget {
   const ExportCsvTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final exporting = ref.watch(csvExporterProvider).isLoading;
+    final l10n = context.l10n;
 
     return ListTile(
       leading: const Icon(Icons.file_download_outlined),
-      title: const Text('Export CSV (backup)'),
-      subtitle: const Text(
-        'Semua transaksi, bisa dibuka di Excel / Google Sheets',
-      ),
+      title: Text(l10n.exportTitle),
+      subtitle: Text(l10n.exportSubtitle),
       trailing: exporting
           ? const SizedBox.square(
               dimension: 20,
@@ -30,11 +31,14 @@ class ExportCsvTile extends ConsumerWidget {
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
-    final count = await ref.read(csvExporterProvider.notifier).export();
+    final l10n = context.l10n;
+    final count = await ref
+        .read(csvExporterProvider.notifier)
+        .export(subject: l10n.shareSubject);
     final message = switch (count) {
-      null => 'Export gagal, silakan coba lagi',
-      0 => 'Belum ada transaksi untuk diexport',
-      final n => '$n transaksi diexport',
+      null => l10n.exportFailed,
+      0 => l10n.nothingToExport,
+      final n => l10n.exported(n),
     };
     messenger
       ..hideCurrentSnackBar()

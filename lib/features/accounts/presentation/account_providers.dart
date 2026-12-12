@@ -2,7 +2,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../data/account_repository_provider.dart';
 import '../domain/account.dart';
-import '../domain/account_exceptions.dart';
 import '../domain/account_repository.dart';
 
 part 'account_providers.g.dart';
@@ -62,12 +61,3 @@ class AccountEditor extends _$AccountEditor {
     if (state.hasError) state = const AsyncData(null);
   }
 }
-
-/// Pesan error untuk ditampilkan ke user.
-String accountErrorMessage(Object error) => switch (error) {
-  AccountNameTakenException() => 'Nama akun sudah dipakai',
-  LastAccountException() =>
-    'Minimal harus ada satu akun, akun ini tidak bisa dihapus',
-  AccountNotFoundException() => 'Akun tidak ditemukan',
-  _ => 'Terjadi kesalahan, silakan coba lagi',
-};

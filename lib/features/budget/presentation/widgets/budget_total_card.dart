@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/budget_status_line.dart';
 import '../../../../core/widgets/ring_meter.dart';
 import '../../domain/budget.dart';
+import '../budget_l10n.dart';
 
 /// Budget total bulanan: cincin pemakaian dengan sisa di tengahnya.
 class BudgetTotalCard extends StatelessWidget {
@@ -18,6 +20,7 @@ class BudgetTotalCard extends StatelessWidget {
     final theme = Theme.of(context);
     final progress = budget.progress;
     final exceeded = progress.remaining < 0;
+    final l10n = context.l10n;
 
     return Card(
       color: theme.colorScheme.surfaceContainerLow,
@@ -33,7 +36,7 @@ class BudgetTotalCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Budget Total',
+                      l10n.totalBudgetTitle,
                       style: theme.textTheme.titleMedium?.withWeight(
                         FontWeight.w600,
                       ),
@@ -52,13 +55,14 @@ class BudgetTotalCard extends StatelessWidget {
                   RingMeter(
                     value: progress.ratio,
                     color: progress.seriesColor(context),
-                    semanticLabel:
-                        'Budget terpakai ${(progress.ratio * 100).floor()}%',
+                    semanticLabel: l10n.budgetUsedSemantics(
+                      (progress.ratio * 100).floor(),
+                    ),
                     child: FittedBox(
                       child: Column(
                         children: [
                           Text(
-                            exceeded ? 'Lebih' : 'Sisa',
+                            exceeded ? l10n.overLabel : l10n.leftLabel,
                             style: theme.textTheme.labelMedium,
                           ),
                           Text(
@@ -80,9 +84,9 @@ class BudgetTotalCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Figure(label: 'Budget', amount: budget.limit),
+                        _Figure(label: l10n.budgetTitle, amount: budget.limit),
                         const SizedBox(height: 16),
-                        _Figure(label: 'Terpakai', amount: budget.spent),
+                        _Figure(label: l10n.usedLabel, amount: budget.spent),
                       ],
                     ),
                   ),

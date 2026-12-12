@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../domain/amount_change.dart';
+import '../l10n/app_l10n.dart';
+import '../l10n/common_l10n.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/percent_formatter.dart';
 
@@ -23,22 +25,23 @@ class AmountChangeLine extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final amount = CurrencyFormatter.rupiah(change.difference.abs());
     final percent = PercentFormatter.change(change.ratio);
+    final l10n = context.l10n;
 
     final (icon, color, text) = switch (change.direction) {
       ChangeDirection.up => (
         Icons.arrow_upward,
         context.financeColors.expense,
-        'Naik $amount ($percent)',
+        l10n.changeUp(amount, percent),
       ),
       ChangeDirection.down => (
         Icons.arrow_downward,
         muted,
-        'Turun $amount ($percent)',
+        l10n.changeDown(amount, percent),
       ),
       ChangeDirection.same => (
         Icons.remove,
         muted,
-        change.isEmpty ? 'Tidak ada pengeluaran' : 'Sama ($percent)',
+        change.isEmpty ? l10n.noExpenses : l10n.changeSame(percent),
       ),
     };
 
