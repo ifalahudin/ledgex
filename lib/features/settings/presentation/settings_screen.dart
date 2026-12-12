@@ -43,10 +43,7 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.translate),
             title: Text(l10n.languageLabel),
-          ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(72, 0, 16, 8),
-            child: LanguageSelector(),
+            trailing: const LanguageSelector(),
           ),
           const SizedBox(height: 8),
           _SectionHeader(l10n.dataSection),

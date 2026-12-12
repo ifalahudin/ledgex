@@ -14,30 +14,42 @@ class FinanceColors extends ThemeExtension<FinanceColors> {
     required this.income,
     required this.expense,
     required this.transfer,
+    required this.warning,
   });
 
   final Color income;
   final Color expense;
   final Color transfer;
 
+  /// Status "hampir habis" (budget ≥ 80%). Selalu disertai ikon & teks.
+  final Color warning;
+
   static const light = FinanceColors(
     income: Color(0xFF0277BD),
     expense: Color(0xFFC62828),
     transfer: Color(0xFF546E7A),
+    warning: Color(0xFFB45309),
   );
 
   static const dark = FinanceColors(
     income: Color(0xFF3A8FD6),
     expense: Color(0xFFEF5350),
     transfer: Color(0xFF90A4AE),
+    warning: Color(0xFFF59E0B),
   );
 
   @override
-  FinanceColors copyWith({Color? income, Color? expense, Color? transfer}) {
+  FinanceColors copyWith({
+    Color? income,
+    Color? expense,
+    Color? transfer,
+    Color? warning,
+  }) {
     return FinanceColors(
       income: income ?? this.income,
       expense: expense ?? this.expense,
       transfer: transfer ?? this.transfer,
+      warning: warning ?? this.warning,
     );
   }
 
@@ -48,6 +60,7 @@ class FinanceColors extends ThemeExtension<FinanceColors> {
       income: Color.lerp(income, other.income, t)!,
       expense: Color.lerp(expense, other.expense, t)!,
       transfer: Color.lerp(transfer, other.transfer, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
     );
   }
 }
@@ -76,9 +89,11 @@ abstract final class AppTheme {
   static const fontFamily = 'GoogleSansFlex';
 
   static ThemeData get light => _build(
-    ColorScheme.fromSeed(seedColor: AppPalette.orange).copyWith(
-      primary: AppPalette.orange,
-      onPrimary: AppPalette.black,
+    ColorScheme.fromSeed(seedColor: AppPalette.skyBlue).copyWith(
+      primary: AppPalette.deepBlue,
+      onPrimary: Colors.white,
+      primaryContainer: AppPalette.skyBlue,
+      onPrimaryContainer: AppPalette.navy,
       secondary: AppPalette.slate,
       onSecondary: AppPalette.ivory,
       surface: AppPalette.ivory,
@@ -94,11 +109,13 @@ abstract final class AppTheme {
 
   static ThemeData get dark => _build(
     ColorScheme.fromSeed(
-      seedColor: AppPalette.orange,
+      seedColor: AppPalette.skyBlue,
       brightness: Brightness.dark,
     ).copyWith(
-      primary: AppPalette.orange,
-      onPrimary: AppPalette.black,
+      primary: AppPalette.lightBlue,
+      onPrimary: AppPalette.navy,
+      primaryContainer: AppPalette.skyBlue,
+      onPrimaryContainer: AppPalette.navy,
       secondary: AppPalette.slate,
       onSecondary: AppPalette.ivory,
       surface: const Color(0xFF101A20),
@@ -136,8 +153,15 @@ abstract final class AppTheme {
         titleTextStyle: textTheme.titleLarge?.withWeight(FontWeight.w700),
       ),
       // Semua tombol berbentuk pil.
+      // Isian aksen memakai biru muda (primaryContainer) dengan ikon/teks
+      // navy; primary (biru tua) untuk teks & garis di atas latar.
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(shape: pill, textStyle: buttonText),
+        style: FilledButton.styleFrom(
+          shape: pill,
+          textStyle: buttonText,
+          backgroundColor: scheme.primaryContainer,
+          foregroundColor: scheme.onPrimaryContainer,
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(shape: pill, textStyle: buttonText),
@@ -150,8 +174,8 @@ abstract final class AppTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         shape: pill,
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
+        backgroundColor: scheme.primaryContainer,
+        foregroundColor: scheme.onPrimaryContainer,
         extendedTextStyle: buttonText,
       ),
       chipTheme: const ChipThemeData(shape: pill),
@@ -159,8 +183,8 @@ abstract final class AppTheme {
         style: SegmentedButton.styleFrom(
           shape: pill,
           foregroundColor: scheme.onSurface,
-          selectedBackgroundColor: scheme.primary,
-          selectedForegroundColor: scheme.onPrimary,
+          selectedBackgroundColor: scheme.primaryContainer,
+          selectedForegroundColor: scheme.onPrimaryContainer,
         ),
       ),
       snackBarTheme: const SnackBarThemeData(
@@ -177,7 +201,7 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: scheme.primary,
+        indicatorColor: scheme.primaryContainer,
         // Indikator tab aktif berbentuk lingkaran; label disembunyikan
         // (nama tab tetap muncul sebagai tooltip & untuk pembaca layar).
         indicatorShape: const CircleBorder(),
@@ -186,7 +210,7 @@ abstract final class AppTheme {
           (states) => IconThemeData(
             size: 20,
             color: states.contains(WidgetState.selected)
-                ? scheme.onPrimary
+                ? scheme.onPrimaryContainer
                 : scheme.onSurfaceVariant,
           ),
         ),

@@ -84,19 +84,23 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _maxWidth),
-            child: Column(
+            // Halaman memenuhi layar supaya kontennya tepat di tengah;
+            // tombol "Lewati" dan kontrol bawah melayang di atasnya.
+            child: Stack(
               children: [
-                Align(
-                  alignment: Alignment.centerRight,
+                PageView(
+                  controller: _controller,
+                  onPageChanged: (page) => setState(() => _page = page),
+                  children: pages,
+                ),
+                Positioned(
+                  top: 0,
+                  right: 0,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                    // Tetap memakan tempat di halaman terakhir supaya
-                    // konten tidak bergeser, tapi tidak bisa ditekan.
+                    padding: const EdgeInsets.all(8),
+                    // Disembunyikan di halaman terakhir (tidak bisa ditekan).
                     child: Visibility(
                       visible: !_isLast,
-                      maintainSize: true,
-                      maintainAnimation: true,
-                      maintainState: true,
                       child: TextButton(
                         onPressed: _finish,
                         child: Text(l10n.skip),
@@ -104,26 +108,26 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                     ),
                   ),
                 ),
-                Expanded(
-                  child: PageView(
-                    controller: _controller,
-                    onPageChanged: (page) => setState(() => _page = page),
-                    children: pages,
-                  ),
-                ),
-                _PageDots(
-                  count: _pageCount,
-                  current: _page,
-                  label: l10n.introPage(_page + 1, _pageCount),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-                  child: FilledButton(
-                    onPressed: _next,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                    ),
-                    child: Text(_isLast ? l10n.getStarted : l10n.next),
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  bottom: 24,
+                  child: Column(
+                    children: [
+                      _PageDots(
+                        count: _pageCount,
+                        current: _page,
+                        label: l10n.introPage(_page + 1, _pageCount),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: _next,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                        child: Text(_isLast ? l10n.getStarted : l10n.next),
+                      ),
+                    ],
                   ),
                 ),
               ],

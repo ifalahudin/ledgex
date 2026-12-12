@@ -26,7 +26,7 @@ class IconPicker extends StatelessWidget {
               key: ValueKey('icon-$key'),
               shape: const CircleBorder(),
               color: key == value
-                  ? scheme.primary
+                  ? scheme.primaryContainer
                   : scheme.surfaceContainerHigh,
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -36,7 +36,7 @@ class IconPicker extends StatelessWidget {
                   child: Icon(
                     icon,
                     color: key == value
-                        ? scheme.onPrimary
+                        ? scheme.onPrimaryContainer
                         : scheme.onSurfaceVariant,
                   ),
                 ),

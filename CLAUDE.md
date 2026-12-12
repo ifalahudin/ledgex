@@ -129,8 +129,10 @@ lib/
 ## 5. UI / UX
 
 - Material 3, mendukung **light & dark mode**. Theme ada di `lib/app/theme/`.
-- **Palet** (`AppPalette`, sumber colorhunt `fe7743-efeeea-273f4f-000000`):
-  - Oranye `#FE7743` = `primary`, dengan teks hitam di atasnya.
+- **Palet** (`AppPalette`): aksen biru muda yang lembut.
+  - Biru muda `#AED4F2` = `primaryContainer`: **isian** aksen (FilledButton, FAB, indikator nav aktif, pilihan terpilih, ikon intro). Ikon/teks di atasnya **navy** `#17324D` (`onPrimaryContainer`), **bukan hitam**.
+  - Biru tua `#2F6A99` (gelap: `#9ECBF0`) = `primary`: **teks & garis** aksen di atas latar (TextButton, judul bagian, cincin/bar). Biru muda terlalu pucat untuk teks di atas gading.
+  - Status "hampir habis" (budget ≥ 80%) memakai `financeColors.warning` (kuning tua), bukan `primary`.
   - Ivory `#EFEEEA` = latar mode terang.
   - Slate `#273F4F` = `secondary` (kartu saldo, ikon kategori).
   - Hitam `#000000` = teks.

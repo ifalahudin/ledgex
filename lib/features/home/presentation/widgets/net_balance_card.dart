@@ -21,7 +21,7 @@ class NetBalanceCard extends StatelessWidget {
     final finance = context.financeColors;
     final ratio = summary.spentRatio;
 
-    // Oranye saat masih dalam batas; merah (+ ikon & teks) saat defisit.
+    // Biru (primary) saat masih dalam batas; merah (+ ikon & teks) saat defisit.
     final deficit = summary.net < 0;
     final ringColor = deficit ? finance.expense : scheme.primary;
     final ringValue = switch (ratio) {

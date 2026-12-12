@@ -6,7 +6,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/common_l10n.dart';
 import '../utils/currency_formatter.dart';
 
-/// Warna seri untuk bar/cincin budget: oranye (primary) selama belum
+/// Warna seri untuk bar/cincin budget: biru (primary) selama belum
 /// terlampaui, merah saat terlampaui. Status tidak pernah ditandai warna
 /// saja; selalu dipasangkan dengan [BudgetStatusLine].
 extension BudgetProgressColor on BudgetProgress {
@@ -42,7 +42,7 @@ class BudgetStatusLine extends StatelessWidget {
       ),
       BudgetLevel.warning => (
         Icons.warning_amber_rounded,
-        scheme.primary,
+        context.financeColors.warning,
         l10n.budgetWarning(percent, remaining),
       ),
       BudgetLevel.exceeded => (
