@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../core/constants/strings.dart';
 import '../../../core/domain/amount_change.dart';
 import '../../../core/l10n/app_l10n.dart';
 import '../../../core/l10n/common_l10n.dart';
 import '../../../core/providers/selected_month_provider.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/month_range.dart';
+import '../../../core/widgets/app_wordmark.dart';
 import '../../../core/widgets/month_navigator.dart';
 import 'home_l10n.dart';
 import 'home_providers.dart';
@@ -110,7 +110,7 @@ class _Shell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.appName),
+        title: const AppWordmark(),
         centerTitle: true,
         actions: [
           IconButton(

@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/l10n/app_l10n.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'settings_l10n.dart';
 import 'settings_providers.dart';
 import 'widgets/intro_page.dart';
@@ -56,7 +58,7 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
     final l10n = context.l10n;
     final pages = [
       IntroPage(
-        icon: Icons.menu_book_rounded,
+        visual: const BrandLogo(),
         title: l10n.introWelcomeTitle,
         body: l10n.introWelcomeBody,
         extra: const LanguageSelector(),
@@ -79,58 +81,62 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
     ];
     assert(pages.length == _pageCount, 'Perbarui _pageCount');
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxWidth),
-            // Halaman memenuhi layar supaya kontennya tepat di tengah;
-            // tombol "Lewati" dan kontrol bawah melayang di atasnya.
-            child: Stack(
-              children: [
-                PageView(
-                  controller: _controller,
-                  onPageChanged: (page) => setState(() => _page = page),
-                  children: pages,
-                ),
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    // Disembunyikan di halaman terakhir (tidak bisa ditekan).
-                    child: Visibility(
-                      visible: !_isLast,
-                      child: TextButton(
-                        onPressed: _finish,
-                        child: Text(l10n.skip),
+    // Latar navy brand (sama dengan splash), apa pun mode terang/gelapnya.
+    return Theme(
+      data: AppTheme.brand,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxWidth),
+              // Halaman memenuhi layar supaya kontennya tepat di tengah;
+              // tombol "Lewati" dan kontrol bawah melayang di atasnya.
+              child: Stack(
+                children: [
+                  PageView(
+                    controller: _controller,
+                    onPageChanged: (page) => setState(() => _page = page),
+                    children: pages,
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      // Disembunyikan di halaman terakhir (tidak bisa ditekan).
+                      child: Visibility(
+                        visible: !_isLast,
+                        child: TextButton(
+                          onPressed: _finish,
+                          child: Text(l10n.skip),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  left: 24,
-                  right: 24,
-                  bottom: 24,
-                  child: Column(
-                    children: [
-                      _PageDots(
-                        count: _pageCount,
-                        current: _page,
-                        label: l10n.introPage(_page + 1, _pageCount),
-                      ),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: _next,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
+                  Positioned(
+                    left: 24,
+                    right: 24,
+                    bottom: 24,
+                    child: Column(
+                      children: [
+                        _PageDots(
+                          count: _pageCount,
+                          current: _page,
+                          label: l10n.introPage(_page + 1, _pageCount),
                         ),
-                        child: Text(_isLast ? l10n.getStarted : l10n.next),
-                      ),
-                    ],
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: _next,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52),
+                          ),
+                          child: Text(_isLast ? l10n.getStarted : l10n.next),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

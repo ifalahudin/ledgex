@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ledgex/app/app.dart';
 import 'package:ledgex/core/database/app_database.dart';
 import 'package:ledgex/core/database/database_provider.dart';
+import 'package:ledgex/core/widgets/app_wordmark.dart';
 import 'package:ledgex/core/domain/finance_enums.dart';
 import 'package:ledgex/core/domain/settings_enums.dart';
 import 'package:ledgex/core/utils/month_range.dart';
@@ -97,7 +98,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await boot(tester);
     expect(
-      Theme.of(tester.element(find.text('Ledgex'))).brightness,
+      Theme.of(tester.element(find.byType(AppWordmark))).brightness,
       Brightness.light,
     );
 
@@ -115,7 +116,7 @@ void main() {
   testWidgets('settings toggles dark mode and saves it', (tester) async {
     await boot(tester);
     expect(
-      Theme.of(tester.element(find.text('Ledgex'))).brightness,
+      Theme.of(tester.element(find.byType(AppWordmark))).brightness,
       Brightness.light,
     );
 

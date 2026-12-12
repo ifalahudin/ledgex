@@ -18,6 +18,10 @@ abstract final class AppPalette {
   /// Biru terang: `primary` mode gelap (teks/garis aksen di atas latar gelap).
   static const lightBlue = Color(0xFF9ECBF0);
 
+  /// Navy brand (warna `assets/logo.png`): latar splash & intro, tempat
+  /// logo putih gading (`assets/logo_bg.png`) ditampilkan.
+  static const brandNavy = Color(0xFF0F3473);
+
   /// Putih gading: latar belakang mode terang.
   static const ivory = Color(0xFFEFEEEA);
 

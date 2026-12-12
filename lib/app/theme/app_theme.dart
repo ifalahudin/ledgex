@@ -129,6 +129,26 @@ abstract final class AppTheme {
     FinanceColors.dark,
   );
 
+  /// Tema untuk layar berlatar navy brand (splash & intro), sama di mode
+  /// terang maupun gelap: teks gading, aksen biru muda.
+  static ThemeData get brand => _build(
+    ColorScheme.fromSeed(
+      seedColor: AppPalette.skyBlue,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: AppPalette.lightBlue,
+      onPrimary: AppPalette.navy,
+      primaryContainer: AppPalette.skyBlue,
+      onPrimaryContainer: AppPalette.navy,
+      surface: AppPalette.brandNavy,
+      onSurface: AppPalette.ivory,
+      onSurfaceVariant: const Color(0xFFC9D3E3),
+      outlineVariant: const Color(0xFF4A669A),
+      surfaceContainerHigh: const Color(0xFF2C4C84),
+    ),
+    FinanceColors.dark,
+  );
+
   static ThemeData _build(ColorScheme scheme, FinanceColors finance) {
     final base = ThemeData(colorScheme: scheme, fontFamily: fontFamily);
     // base.textTheme hanya berisi warna & font family; ukuran (geometry)

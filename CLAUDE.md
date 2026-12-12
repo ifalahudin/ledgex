@@ -158,7 +158,10 @@ lib/
   - Lebar nav bar **tetap** `AppShell.barWidth` (316) di layar lebar, dan menyempit di layar sempit (margin 48 kiri-kanan). Jangan dibuat mengikuti lebar window.
   - Nav bar semi-transparan dengan blur (`BackdropFilter`, sigma 5) pada konten di belakangnya.
   - Nav bar hanya menampilkan ikon (20px, label disembunyikan). Indikator tab aktif berbentuk **lingkaran** (`CircleBorder`), diatur di `navigationBarTheme`.
-- Judul "Ledgex" di Beranda berada di tengah. Tombol Pengaturan ada di kanan AppBar Beranda.
+- Judul Beranda (logo `AppWordmark`) berada di tengah. Tombol Pengaturan ada di kanan AppBar Beranda.
+- **Splash pembuka** (`SplashOverlay`, `lib/app/`) tampil **setiap kali** aplikasi dibuka (**5 detik**), di atas seluruh aplikasi lewat `MaterialApp.builder`, berlatar navy brand: logo (`BrandLogo`) terbuka dari tengah lewat lingkaran yang membesar sambil memudar, diam sejenak, lalu lubang lingkaran membesar dari tengah membuka aplikasi sambil memudar. Hanya aktif lewat `LedgexApp(showSplash: true)` di `main.dart`; widget test lain tidak menampilkannya. Dengan "kurangi animasi" hanya memudar.
+- **Logo** (`assets/`, latar transparan): `logo.png` = tulisan navy, dipakai sebagai judul AppBar Beranda (`AppWordmark`; diwarnai ulang di mode gelap). `logo_bg.png` = logo gading untuk latar navy (`BrandLogo`, dipotong ke bagian logonya), dipakai di splash & halaman pertama intro.
+- Splash & intro memakai `AppTheme.brand`: latar `AppPalette.brandNavy` `#0F3473` (warna `logo.png`), sama di mode terang & gelap.
 - Rekap (`/recap`), Pengaturan (`/settings`), dan Intro (`/intro`) adalah route top-level. Intro (`IntroScreen`, fitur settings) tampil sekali saat pertama kali dibuka; halaman pertamanya berisi pemilih bahasa. "Lewati"/"Mulai" menyimpan `onboardingCompleted` lalu ke Beranda. Rekap dibuka dari kartu "Rekap Bulanan" di Beranda.
 - Perbandingan antarbulan (`AmountChangeLine`):
   - Kenaikan pengeluaran: merah + ikon ↑ + kata "Naik".

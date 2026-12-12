@@ -24,7 +24,7 @@ Future<void> main() async {
         appDatabaseProvider.overrideWithValue(db),
         initialPreferencesProvider.overrideWithValue(preferences),
       ],
-      child: const LedgexApp(),
+      child: const LedgexApp(showSplash: true),
     ),
   );
 }

@@ -6,10 +6,15 @@ import '../core/domain/settings_enums.dart';
 import '../core/l10n/app_l10n.dart';
 import '../features/settings/presentation/settings_providers.dart';
 import 'router.dart';
+import 'splash_overlay.dart';
 import 'theme/app_theme.dart';
 
 class LedgexApp extends ConsumerWidget {
-  const LedgexApp({super.key});
+  const LedgexApp({super.key, this.showSplash = false});
+
+  /// Tampilkan splash pembuka ([SplashOverlay]). Aktif di `main.dart`;
+  /// mati secara default supaya widget test tidak perlu menunggunya.
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,6 +39,10 @@ class LedgexApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: showSplash
+          ? (context, child) =>
+                SplashOverlay(child: child ?? const SizedBox.shrink())
+          : null,
     );
   }
 }

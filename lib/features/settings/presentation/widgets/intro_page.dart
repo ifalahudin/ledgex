@@ -2,23 +2,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 
-/// Satu halaman intro: ikon besar, judul, penjelasan, dan isi tambahan
-/// opsional (misal pemilih bahasa), semuanya di tengah layar.
+/// Satu halaman intro: ikon besar (atau [visual] lain, misal logo), judul,
+/// penjelasan, dan isi tambahan opsional (misal pemilih bahasa), semuanya
+/// di tengah layar.
 class IntroPage extends StatelessWidget {
   const IntroPage({
     super.key,
-    required this.icon,
+    this.icon,
+    this.visual,
     required this.title,
     required this.body,
     this.extra,
-  });
+  }) : assert(
+         (icon == null) != (visual == null),
+         'Isi salah satu: icon atau visual',
+       );
 
   /// Ruang atas & bawah yang sama besar, cukup untuk kontrol yang melayang
   /// di bawah (titik halaman + tombol), supaya konten tepat di tengah dan
   /// tidak tertutup.
   static const verticalInset = 132.0;
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? visual;
   final String title;
   final String body;
   final Widget? extra;
@@ -28,6 +34,7 @@ class IntroPage extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final extra = this.extra;
+    final icon = this.icon;
 
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
@@ -45,16 +52,23 @@ class IntroPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Icon(icon, size: 56, color: scheme.onPrimaryContainer),
-                ),
-              ),
+              if (icon != null)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Icon(
+                      icon,
+                      size: 56,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                )
+              else
+                ?visual,
               const SizedBox(height: 32),
               Text(
                 title,
