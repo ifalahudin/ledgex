@@ -57,7 +57,7 @@ final class InitialThemePreferenceProvider
 }
 
 String _$initialThemePreferenceHash() =>
-    r'e571e2d7e069215786dcb5e2a1aa66c4bd6b416e';
+    r'c77daffdf56d3b3b011cdc04430fb630d45878f3';
 
 @ProviderFor(themePreference)
 final themePreferenceProvider = ThemePreferenceProvider._();

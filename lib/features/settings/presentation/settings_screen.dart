@@ -6,8 +6,9 @@ import '../../../core/domain/settings_enums.dart';
 import '../data/settings_repository_provider.dart';
 import 'settings_providers.dart';
 import 'widgets/export_csv_tile.dart';
+import 'widgets/import_csv_tile.dart';
 
-/// Halaman Pengaturan: tampilan (mode gelap) dan data (export CSV).
+/// Halaman Pengaturan: tampilan (mode gelap) dan data (export & import CSV).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -42,6 +43,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           const _SectionHeader('Data'),
           const ExportCsvTile(),
+          const ImportCsvTile(),
         ],
       ),
     );

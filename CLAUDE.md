@@ -24,7 +24,7 @@ Fokus: sederhana, offline-first, data tersimpan lokal di perangkat.
 | Model immutable    | `freezed` + `json_serializable` | |
 | Format angka/tanggal | `intl`                        | Locale `id_ID` |
 | ID                 | `uuid`                          | UUID v4 untuk semua primary key |
-| Export CSV         | `csv`, `path_provider`, `share_plus` | Dipakai mulai fitur export (setelah MVP) |
+| Export/Import CSV  | `csv`, `path_provider`, `share_plus`, `file_picker` | `file_picker` untuk memilih file saat import/restore |
 | Testing            | `flutter_test`, `mocktail`      | |
 | Lint               | `flutter_lints` (+ aturan tambahan di `analysis_options.yaml`) | |
 
@@ -97,7 +97,7 @@ lib/
 - Query rentang bulan: hitung awal bulan lokal dan awal bulan berikutnya, lalu filter `date >= awal AND date < berikutnya`.
 - Pengaturan (tabel `app_settings`, sejak skema v3):
   - Satu baris saja, dibuat saat pertama kali ada pengaturan yang diubah. Jika belum ada baris, pakai default.
-  - Isi sekarang: `themePreference` (`ThemePreference` di `core/domain/settings_enums.dart`: `system`/`light`/`dark`). Default `system`.
+  - Isi sekarang: `themePreference` (`ThemePreference` di `core/domain/settings_enums.dart`: `system`/`light`/`dark`). Default **`light`** (`defaultThemePreference`), apa pun tema sistemnya. DEFAULT kolom di skema masih `'system'`, tapi tidak dipakai karena repository selalu menulis nilai eksplisit.
   - Tema dibaca di `main.dart` sebelum `runApp` (`initialThemePreferenceProvider`) supaya tidak berkedip.
 - Rekap bulanan:
   - Dihitung dari dua `MonthlySummary` (bulan terpilih & bulan sebelumnya) lewat `ExpenseRecap.fromSummaries`. Tidak ada query atau tabel khusus.
@@ -217,7 +217,14 @@ dart format .
      - `jam` memakai `HH:mm`. `jenis` memakai nama enum (`income`/`expense`/`transfer`).
      - Akun dan kategori dirujuk lewat **nama**. `akun_tujuan` hanya diisi untuk transfer, `kategori` hanya untuk pemasukan/pengeluaran.
      - Encoding UTF-8 dengan BOM, pemisah koma, akhir baris CRLF. Diurutkan dari transaksi terlama. Transaksi yang dihapus tidak ikut.
-     - `TransactionCsv.decode` sudah ada dan teruji (round-trip, validasi per baris dengan nomor baris). Import/restore tinggal memetakan nama ke akun/kategori.
+     - `TransactionCsv.decode` sudah ada dan teruji (round-trip, validasi per baris dengan nomor baris). Decode juga membatasi panjang nama (50) & catatan (255), dan menolak transfer ke akun yang sama.
      - **Jangan** mengubah urutan/nama kolom tanpa menaikkan versi format.
    - Export ada di Pengaturan > Data. File ditulis ke folder sementara (`backupDirectoryProvider`), lalu dibuka lewat share sheet (`shareBackupFileProvider`). Kedua provider ini di-override di test.
+   - **Import/restore** ada di Pengaturan > Data (`CsvImportService`, `features/settings/data/`):
+     - Alurnya: pilih file (`pickBackupFileProvider`, di-override di test), decode, pratinjau (`ImportPreviewDialog`), lalu user setuju dan data ditulis. Pratinjau tidak menulis apa pun.
+     - Transaksi yang `id`-nya sudah ada (termasuk yang sudah dihapus) atau muncul dua kali di file **dilewati**, jadi import ulang file yang sama aman. Transaksi yang sudah ada tidak pernah diubah.
+     - Akun dicocokkan lewat nama dengan akun aktif (tidak peka huruf besar/kecil). Jika belum ada, dibuat akun jenis `other` dengan saldo awal 0, karena saldo awal tidak ada di CSV.
+     - Kategori dicocokkan lewat nama + jenis dengan kategori aktif. Jika belum ada (atau hanya ada versi yang sudah dihapus), dibuat kategori baru dengan ikon `more_horiz` di urutan paling bawah.
+     - Seluruh import berjalan dalam **satu database transaction**: jika gagal, tidak ada yang tersimpan.
+     - File non-UTF-8 (misal disimpan ulang dari Excel) dibaca sebagai latin1.
    - `DateFormatter.tryParseNumeric` menolak tanggal yang digitnya kurang (misal `1-12-26`), karena `parseStrict` intl masih menerimanya.

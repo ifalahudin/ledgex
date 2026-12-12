@@ -14,9 +14,9 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('defaults to system when nothing is stored', () async {
-    expect(await repo.readThemePreference(), ThemePreference.system);
-    expect(await repo.watchThemePreference().first, ThemePreference.system);
+  test('defaults to light when nothing is stored', () async {
+    expect(await repo.readThemePreference(), ThemePreference.light);
+    expect(await repo.watchThemePreference().first, ThemePreference.light);
   });
 
   test('stores the preference in a single row', () async {
@@ -31,7 +31,7 @@ void main() {
   test('stream emits changes', () async {
     final expectation = expectLater(
       repo.watchThemePreference(),
-      emitsInOrder([ThemePreference.system, ThemePreference.dark]),
+      emitsInOrder([ThemePreference.light, ThemePreference.dark]),
     );
     await Future<void>.delayed(Duration.zero);
     await repo.setThemePreference(ThemePreference.dark);

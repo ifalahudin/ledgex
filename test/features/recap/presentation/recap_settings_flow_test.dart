@@ -92,6 +92,26 @@ void main() {
     await tearDownApp(tester);
   });
 
+  testWidgets('defaults to light even when the system is dark', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await boot(tester);
+    expect(
+      Theme.of(tester.element(find.text('Ledgex'))).brightness,
+      Brightness.light,
+    );
+
+    await tester.tap(find.byTooltip('Pengaturan'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isFalse,
+    );
+    expect(find.text('Saat ini mengikuti pengaturan sistem'), findsNothing);
+
+    await tearDownApp(tester);
+  });
+
   testWidgets('settings toggles dark mode and saves it', (tester) async {
     await boot(tester);
     expect(
@@ -101,7 +121,6 @@ void main() {
 
     await tester.tap(find.byTooltip('Pengaturan'));
     await tester.pumpAndSettle();
-    expect(find.text('Saat ini mengikuti pengaturan sistem'), findsOneWidget);
 
     await tester.tap(find.text('Mode gelap'));
     await tester.pumpAndSettle();

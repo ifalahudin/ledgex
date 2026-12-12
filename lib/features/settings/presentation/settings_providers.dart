@@ -8,7 +8,7 @@ part 'settings_providers.g.dart';
 /// Tema yang dibaca sebelum `runApp` (lihat `main.dart`), dipakai selama
 /// [themePreferenceProvider] belum memuat agar tidak ada kedipan tema.
 @Riverpod(keepAlive: true)
-ThemePreference initialThemePreference(Ref ref) => ThemePreference.system;
+ThemePreference initialThemePreference(Ref ref) => defaultThemePreference;
 
 @Riverpod(keepAlive: true)
 Stream<ThemePreference> themePreference(Ref ref) {

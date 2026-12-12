@@ -65,6 +65,9 @@ abstract final class TransactionCsv {
     'catatan',
   ];
 
+  static const maxNameLength = 50;
+  static const maxNoteLength = 255;
+
   static final _encoder = Csv(addBom: true);
   static final _decoder = Csv(autoDetect: false);
   static final _time = DateFormat('HH:mm');
@@ -154,9 +157,26 @@ abstract final class TransactionCsv {
     final account = optional(5) ?? fail('akun kosong');
     final toAccount = optional(6);
     final category = optional(7);
+    final note = optional(8);
+    // Batas panjang mengikuti kolom tabel (nama 1–50, catatan ≤ 255).
+    for (final (column, value) in [
+      ('akun', account),
+      ('akun_tujuan', toAccount),
+      ('kategori', category),
+    ]) {
+      if (value != null && value.length > maxNameLength) {
+        fail('$column lebih dari $maxNameLength karakter');
+      }
+    }
+    if (note != null && note.length > maxNoteLength) {
+      fail('catatan lebih dari $maxNoteLength karakter');
+    }
     if (type == TransactionType.transfer) {
       if (toAccount == null) fail('transfer wajib punya akun_tujuan');
       if (category != null) fail('transfer tidak boleh punya kategori');
+      if (toAccount.toLowerCase() == account.toLowerCase()) {
+        fail('akun_tujuan tidak boleh sama dengan akun');
+      }
     } else {
       if (category == null) fail('${cells[3]} wajib punya kategori');
       if (toAccount != null) fail('akun_tujuan hanya untuk transfer');
@@ -170,7 +190,7 @@ abstract final class TransactionCsv {
       accountName: account,
       toAccountName: toAccount,
       categoryName: category,
-      note: optional(8),
+      note: note,
     );
   }
 }

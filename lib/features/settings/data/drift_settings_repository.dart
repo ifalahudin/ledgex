@@ -20,12 +20,12 @@ class DriftSettingsRepository implements SettingsRepository {
   @override
   Stream<ThemePreference> watchThemePreference() => _current
       .watchSingleOrNull()
-      .map((row) => row?.themePreference ?? ThemePreference.system);
+      .map((row) => row?.themePreference ?? defaultThemePreference);
 
   @override
   Future<ThemePreference> readThemePreference() async =>
       (await _current.getSingleOrNull())?.themePreference ??
-      ThemePreference.system;
+      defaultThemePreference;
 
   @override
   Future<void> setThemePreference(ThemePreference preference) {
