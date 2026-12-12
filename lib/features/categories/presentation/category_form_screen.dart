@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/domain/finance_enums.dart';
 import '../../../core/l10n/app_l10n.dart';
 import '../../../core/l10n/common_l10n.dart';
+import '../../../core/widgets/app_icons.dart';
+import '../../../core/widgets/blur_app_bar.dart';
 import '../../../core/widgets/confirm_delete_dialog.dart';
 import '../../../core/widgets/undo_snack_bar.dart';
 import '../data/category_repository_provider.dart';
@@ -67,7 +69,8 @@ class _CategoryFormView extends ConsumerWidget {
     });
 
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: BlurAppBar(
         title: Text(
           category == null ? l10n.addCategoryTitle : l10n.editCategoryTitle,
         ),
@@ -75,7 +78,7 @@ class _CategoryFormView extends ConsumerWidget {
           if (category != null)
             IconButton(
               tooltip: l10n.deleteCategoryTooltip,
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(AppIcons.delete),
               onPressed: editor.isLoading
                   ? null
                   : () => _delete(context, ref, category),
@@ -158,7 +161,8 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = this.text;
     return Scaffold(
-      appBar: AppBar(),
+      extendBodyBehindAppBar: true,
+      appBar: const BlurAppBar(),
       body: Center(
         child: text == null ? const CircularProgressIndicator() : Text(text),
       ),

@@ -5,6 +5,7 @@ import '../domain/budget_progress.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/common_l10n.dart';
 import '../utils/currency_formatter.dart';
+import 'app_icons.dart';
 
 /// Warna seri untuk bar/cincin budget: biru (primary) selama belum
 /// terlampaui, merah saat terlampaui. Status tidak pernah ditandai warna
@@ -36,17 +37,17 @@ class BudgetStatusLine extends StatelessWidget {
 
     final (icon, color, text) = switch (progress.level) {
       BudgetLevel.safe => (
-        Icons.check_circle_outline,
+        AppIcons.ok,
         scheme.onSurfaceVariant,
         l10n.budgetSafe(percent, remaining),
       ),
       BudgetLevel.warning => (
-        Icons.warning_amber_rounded,
+        AppIcons.warning,
         context.financeColors.warning,
         l10n.budgetWarning(percent, remaining),
       ),
       BudgetLevel.exceeded => (
-        Icons.error_outline,
+        AppIcons.error,
         context.financeColors.expense,
         l10n.budgetExceeded(CurrencyFormatter.rupiah(progress.overspent)),
       ),

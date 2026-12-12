@@ -5,6 +5,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/month_range.dart';
+import '../../../../core/widgets/app_icons.dart';
 import '../budget_l10n.dart';
 import '../budget_providers.dart';
 
@@ -29,12 +30,17 @@ class BudgetEmptyState extends ConsumerWidget {
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 16, 32, 120),
+        padding: EdgeInsets.fromLTRB(
+          32,
+          MediaQuery.paddingOf(context).top + 16,
+          32,
+          MediaQuery.paddingOf(context).bottom + 32,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.savings_outlined,
+              AppIcons.savings,
               size: 56,
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -56,7 +62,7 @@ class BudgetEmptyState extends ConsumerWidget {
               const SizedBox(height: 24),
               FilledButton.icon(
                 onPressed: saving ? null : () => _copy(context, ref),
-                icon: const Icon(Icons.content_copy),
+                icon: const Icon(AppIcons.copy),
                 label: Text(l10n.copyFrom(previous)),
               ),
               const SizedBox(height: 8),

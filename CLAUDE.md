@@ -26,6 +26,7 @@ Fokus: sederhana, offline-first, data tersimpan lokal di perangkat.
 | ID                 | `uuid`                          | UUID v4 untuk semua primary key |
 | Export/Import CSV  | `csv`, `path_provider`, `share_plus`, `file_picker` | `file_picker` untuk memilih file saat import/restore |
 | Testing            | `flutter_test`, `mocktail`      | |
+| Ikon               | Phosphor Icons (font dibundel di `assets/fonts/phosphor/`, MIT) | Lewat `AppIcons`. Paket `phosphor_flutter` **tidak** dipakai: tidak bisa di-compile di Flutter ini |
 | Lint               | `flutter_lints` (+ aturan tambahan di `analysis_options.yaml`) | |
 
 - Tambah package hanya lewat `flutter pub add <nama>`. Jangan menulis versi manual.
@@ -168,9 +169,14 @@ lib/
   - Penurunan: warna netral + ikon ↓ + kata "Turun".
   - Bar bulan lalu memakai warna `outline`. Dua bar dalam satu perbandingan memakai skala yang sama.
   - List di dalam tab wajib memberi padding bawah `MediaQuery.paddingOf(context).bottom + 88`.
+- **Header (AppBar) juga kaca buram**, sama seperti nav bar: semua layar memakai `BlurAppBar` (`core/widgets/`) dengan `Scaffold(extendBodyBehindAppBar: true)`, jangan `AppBar` biasa. Blur & opasitasnya diambil dari `AppTheme.glassBlurSigma` / `glassOpacity` (dipakai bersama nav bar).
+  - Konten yang menempel di atas (navigator bulan di Transaksi/Budget, pemilih jenis di Kategori) dimasukkan ke `bottom:` header supaya ikut ter-blur.
+  - List wajib memberi padding atas `MediaQuery.paddingOf(context).top + ...` (tinggi header). `context`-nya harus berada **di dalam** Scaffold; jika list dibuat langsung di `build()` layar, bungkus dengan `Builder`.
+  - Jangan menggambar blur lewat `flexibleSpace`: tingginya bisa jadi 0. `BlurAppBar` membungkus AppBar dengan `BackdropFilter`.
 - Input nominal memakai keyboard angka dan langsung terformat ribuan saat diketik (`RupiahInputFormatter`).
 - Aksi hapus wajib konfirmasi lewat `ConfirmDeleteDialog`, lalu menampilkan undo lewat `showUndoSnackBar` (`core/widgets/`, parameter `label` wajib diisi `l10n.undo`). SnackBar undo **hilang sendiri setelah 5 detik**.
-- Ikon kategori dipilih dari `CategoryIcons.all` (`core/widgets/category_icon.dart`). Kuncinya tersimpan di database, jadi **jangan mengganti kunci yang sudah ada**; cukup tambah yang baru.
+- **Ikon** memakai Phosphor Icons (garis membulat) lewat `AppIcons` (`core/widgets/app_icons.dart`). **Jangan** memakai `Icons.*` Material langsung; tambahkan ikonnya di `AppIcons` (ada test yang menjaga ini). Gaya garis (`PhosphorRegular`) untuk umumnya, padat (`PhosphorFill`) untuk tab aktif & ikon kategori. Code point diambil dari daftar ikon Phosphor; nama ikonnya ditulis di komentar.
+- Ikon kategori dipilih dari `CategoryIcons.all` (`core/widgets/category_icon.dart`). Kuncinya tersimpan di database, jadi **jangan mengganti kunci yang sudah ada**; cukup tambah yang baru. Kuncinya masih nama Material Icons lama, hanya gambarnya yang diganti ke Phosphor.
 
 ## 6. Testing
 

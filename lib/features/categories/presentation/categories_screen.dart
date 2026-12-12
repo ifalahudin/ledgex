@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/domain/finance_enums.dart';
 import '../../../core/l10n/app_l10n.dart';
+import '../../../core/widgets/blur_app_bar.dart';
 import '../domain/category.dart';
 import 'categories_l10n.dart';
 import 'category_providers.dart';
@@ -20,19 +21,21 @@ class CategoriesScreen extends ConsumerWidget {
     final type = ref.watch(selectedCategoryTypeProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.categoriesTitle)),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      extendBodyBehindAppBar: true,
+      appBar: BlurAppBar(
+        title: Text(context.l10n.categoriesTitle),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: CategoryTypeSelector(
               value: type,
               onChanged: ref.read(selectedCategoryTypeProvider.notifier).select,
             ),
           ),
-          Expanded(child: _CategoryList(type: type)),
-        ],
+        ),
       ),
+      body: _CategoryList(type: type),
     );
   }
 }
@@ -52,7 +55,7 @@ class _CategoryList extends ConsumerWidget {
         // Ruang bawah untuk FAB & floating nav bar (lihat AppShell).
         padding: EdgeInsets.fromLTRB(
           16,
-          8,
+          MediaQuery.paddingOf(context).top + 8,
           16,
           MediaQuery.paddingOf(context).bottom + 88,
         ),

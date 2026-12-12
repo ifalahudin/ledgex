@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/app_icons.dart';
 import 'app_palette.dart';
 
 /// Warna semantik keuangan, diakses lewat `context.financeColors`.
@@ -88,6 +89,11 @@ extension VariableFontWeight on TextStyle {
 abstract final class AppTheme {
   static const fontFamily = 'GoogleSansFlex';
 
+  /// Efek kaca buram untuk nav bar melayang & header ([BlurAppBar]):
+  /// kekuatan blur (≈ 5 px) dan opasitas warna latarnya.
+  static const glassBlurSigma = 5.0;
+  static const glassOpacity = 0.72;
+
   static ThemeData get light => _build(
     ColorScheme.fromSeed(seedColor: AppPalette.skyBlue).copyWith(
       primary: AppPalette.deepBlue,
@@ -166,6 +172,11 @@ abstract final class AppTheme {
         Typography.englishLike2021.merge(base.primaryTextTheme),
       ),
       scaffoldBackgroundColor: scheme.surface,
+      // Ikon bawaan widget (tombol kembali, panah dropdown) ikut gaya
+      // Phosphor seperti ikon lain (lihat AppIcons).
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (context) => const Icon(AppIcons.back),
+      ),
       extensions: [finance],
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,

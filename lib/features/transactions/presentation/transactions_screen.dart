@@ -9,6 +9,7 @@ import '../../../core/providers/selected_month_provider.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/month_range.dart';
+import '../../../core/widgets/blur_app_bar.dart';
 import '../../../core/widgets/month_navigator.dart';
 import '../../../core/widgets/transaction_tile.dart';
 import '../domain/transaction.dart';
@@ -28,10 +29,12 @@ class TransactionsScreen extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.transactionsTitle)),
-      body: Column(
-        children: [
-          Padding(
+      extendBodyBehindAppBar: true,
+      appBar: BlurAppBar(
+        title: Text(l10n.transactionsTitle),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48),
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: MonthNavigator(
               month: month,
@@ -39,22 +42,18 @@ class TransactionsScreen extends ConsumerWidget {
               onNext: month == MonthRange.current() ? null : monthNotifier.next,
             ),
           ),
-          Expanded(
-            child: switch (transactions.value) {
-              final List<TransactionDetails> list when list.isEmpty => Center(
-                child: Text(l10n.noTransactionsThisMonth),
-              ),
-              final List<TransactionDetails> list => _DayList(
-                days: groupByDay(list),
-              ),
-              null when transactions.hasError => Center(
-                child: Text(l10n.transactionsLoadError),
-              ),
-              null => const Center(child: CircularProgressIndicator()),
-            },
-          ),
-        ],
+        ),
       ),
+      body: switch (transactions.value) {
+        final List<TransactionDetails> list when list.isEmpty => Center(
+          child: Text(l10n.noTransactionsThisMonth),
+        ),
+        final List<TransactionDetails> list => _DayList(days: groupByDay(list)),
+        null when transactions.hasError => Center(
+          child: Text(l10n.transactionsLoadError),
+        ),
+        null => const Center(child: CircularProgressIndicator()),
+      },
     );
   }
 }
@@ -76,7 +75,7 @@ class _DayList extends StatelessWidget {
       // Ruang bawah untuk FAB & floating nav bar (lihat AppShell).
       padding: EdgeInsets.fromLTRB(
         16,
-        0,
+        MediaQuery.paddingOf(context).top,
         16,
         MediaQuery.paddingOf(context).bottom + 88,
       ),

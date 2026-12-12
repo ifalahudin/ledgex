@@ -5,6 +5,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/common_l10n.dart';
 import '../utils/date_formatter.dart';
 import '../utils/month_range.dart';
+import 'app_icons.dart';
 
 /// Pemilih bulan: `‹  Desember 2026  ›`.
 class MonthNavigator extends StatelessWidget {
@@ -32,13 +33,13 @@ class MonthNavigator extends StatelessWidget {
         IconButton(
           tooltip: context.l10n.previousMonth,
           onPressed: onPrevious,
-          icon: const Icon(Icons.chevron_left),
+          icon: const Icon(AppIcons.previous),
         ),
         Text(DateFormatter.monthYear(month.start), style: style),
         IconButton(
           tooltip: context.l10n.nextMonth,
           onPressed: onNext,
-          icon: const Icon(Icons.chevron_right),
+          icon: const Icon(AppIcons.next),
         ),
       ],
     );

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_theme.dart';
 import '../domain/finance_enums.dart';
 import '../utils/currency_formatter.dart';
+import 'app_icons.dart';
 import 'category_icon.dart';
 
 /// Satu baris transaksi. Menerima data mentah (bukan entity fitur) agar bisa
@@ -68,7 +69,7 @@ class TransactionTile extends StatelessWidget {
                 alignment: PlaceholderAlignment.middle,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Icon(Icons.arrow_forward, size: 14),
+                  child: Icon(AppIcons.transferTo, size: 14),
                 ),
               ),
               TextSpan(text: toAccountName ?? '-'),
@@ -83,7 +84,7 @@ class TransactionTile extends StatelessWidget {
           ? CircleAvatar(
               backgroundColor: theme.colorScheme.surfaceContainerHighest,
               foregroundColor: theme.colorScheme.onSurface,
-              child: const Icon(Icons.swap_horiz),
+              child: const Icon(AppIcons.transfer),
             )
           : CategoryIcon(categoryIcon ?? CategoryIcons.fallbackKey),
       title: Text(

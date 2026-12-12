@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/domain/settings_enums.dart';
 import '../../../core/l10n/app_l10n.dart';
+import '../../../core/widgets/app_icons.dart';
+import '../../../core/widgets/blur_app_bar.dart';
 import 'settings_l10n.dart';
 import 'settings_providers.dart';
 import 'widgets/export_csv_tile.dart';
@@ -24,32 +26,37 @@ class SettingsScreen extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: [
-          _SectionHeader(l10n.appearanceSection),
-          SwitchListTile(
-            secondary: Icon(
-              isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+      extendBodyBehindAppBar: true,
+      appBar: BlurAppBar(title: Text(l10n.settingsTitle)),
+      // Builder: padding atas dibaca dari dalam Scaffold (tinggi header).
+      body: Builder(
+        builder: (context) => ListView(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + 8,
+            bottom: MediaQuery.paddingOf(context).bottom + 8,
+          ),
+          children: [
+            _SectionHeader(l10n.appearanceSection),
+            SwitchListTile(
+              secondary: Icon(isDark ? AppIcons.darkMode : AppIcons.lightMode),
+              title: Text(l10n.darkMode),
+              subtitle: preference == ThemePreference.system
+                  ? Text(l10n.followsSystem)
+                  : null,
+              value: isDark,
+              onChanged: (dark) => _setTheme(context, ref, dark),
             ),
-            title: Text(l10n.darkMode),
-            subtitle: preference == ThemePreference.system
-                ? Text(l10n.followsSystem)
-                : null,
-            value: isDark,
-            onChanged: (dark) => _setTheme(context, ref, dark),
-          ),
-          ListTile(
-            leading: const Icon(Icons.translate),
-            title: Text(l10n.languageLabel),
-            trailing: const LanguageSelector(),
-          ),
-          const SizedBox(height: 8),
-          _SectionHeader(l10n.dataSection),
-          const ExportCsvTile(),
-          const ImportCsvTile(),
-        ],
+            ListTile(
+              leading: const Icon(AppIcons.language),
+              title: Text(l10n.languageLabel),
+              trailing: const LanguageSelector(),
+            ),
+            const SizedBox(height: 8),
+            _SectionHeader(l10n.dataSection),
+            const ExportCsvTile(),
+            const ImportCsvTile(),
+          ],
+        ),
       ),
     );
   }

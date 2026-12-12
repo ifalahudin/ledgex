@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/ring_meter.dart';
 import '../../../transactions/domain/monthly_summary.dart';
 import '../home_l10n.dart';
@@ -31,13 +32,13 @@ class NetBalanceCard extends StatelessWidget {
 
     final l10n = context.l10n;
     final (IconData icon, String caption) = switch (ratio) {
-      _ when summary.isEmpty => (Icons.info_outline, l10n.nothingThisMonth),
-      null => (Icons.warning_amber_rounded, l10n.noIncomeAllDeficit),
+      _ when summary.isEmpty => (AppIcons.info, l10n.nothingThisMonth),
+      null => (AppIcons.warning, l10n.noIncomeAllDeficit),
       final r when r > 1 => (
-        Icons.warning_amber_rounded,
+        AppIcons.warning,
         l10n.expensesExceedIncome(_percent(r - 1)),
       ),
-      final r => (Icons.pie_chart_outline, l10n.incomeUsed(_percent(r))),
+      final r => (AppIcons.breakdown, l10n.incomeUsed(_percent(r))),
     };
 
     return Card(
@@ -79,14 +80,14 @@ class NetBalanceCard extends StatelessWidget {
                     children: [
                       _LegendRow(
                         color: finance.income,
-                        icon: Icons.south_west,
+                        icon: AppIcons.income,
                         label: l10n.incomeLabel,
                         amount: summary.income,
                       ),
                       const SizedBox(height: 16),
                       _LegendRow(
                         color: finance.expense,
-                        icon: Icons.north_east,
+                        icon: AppIcons.expense,
                         label: l10n.expenseLabel,
                         amount: summary.expense,
                       ),

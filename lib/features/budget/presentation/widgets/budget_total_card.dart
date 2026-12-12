@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/budget_status_line.dart';
 import '../../../../core/widgets/ring_meter.dart';
 import '../../domain/budget.dart';
@@ -43,7 +44,7 @@ class BudgetTotalCard extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    Icons.edit_outlined,
+                    AppIcons.edit,
                     size: 18,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

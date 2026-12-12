@@ -8,6 +8,8 @@ import '../../../core/l10n/app_l10n.dart';
 import '../../../core/providers/selected_month_provider.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/month_range.dart';
+import '../../../core/widgets/app_icons.dart';
+import '../../../core/widgets/blur_app_bar.dart';
 import '../../../core/widgets/month_navigator.dart';
 import '../domain/budget.dart';
 import 'budget_l10n.dart';
@@ -43,10 +45,12 @@ class BudgetScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.budgetTitle)),
-      body: Column(
-        children: [
-          Padding(
+      extendBodyBehindAppBar: true,
+      appBar: BlurAppBar(
+        title: Text(l10n.budgetTitle),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48),
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: MonthNavigator(
               month: month,
@@ -54,9 +58,9 @@ class BudgetScreen extends ConsumerWidget {
               onNext: month == MonthRange.current() ? null : monthNotifier.next,
             ),
           ),
-          Expanded(child: content),
-        ],
+        ),
       ),
+      body: content,
     );
   }
 }
@@ -79,7 +83,7 @@ class _BudgetList extends StatelessWidget {
       // Ruang bawah untuk FAB & floating nav bar (lihat AppShell).
       padding: EdgeInsets.fromLTRB(
         16,
-        4,
+        MediaQuery.paddingOf(context).top + 4,
         16,
         MediaQuery.paddingOf(context).bottom + 88,
       ),
@@ -138,7 +142,7 @@ class _BudgetList extends StatelessWidget {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.info_outline,
+                          AppIcons.info,
                           size: 16,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

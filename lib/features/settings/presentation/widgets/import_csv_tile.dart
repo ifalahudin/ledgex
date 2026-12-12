@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/l10n/common_l10n.dart';
+import '../../../../core/widgets/app_icons.dart';
 import '../../domain/csv_import.dart';
 import '../backup_providers.dart';
 import '../settings_l10n.dart';
@@ -18,7 +19,7 @@ class ImportCsvTile extends ConsumerWidget {
     final l10n = context.l10n;
 
     return ListTile(
-      leading: const Icon(Icons.file_upload_outlined),
+      leading: const Icon(AppIcons.importFile),
       title: Text(l10n.importTitle),
       subtitle: Text(l10n.importSubtitle),
       trailing: busy
@@ -26,7 +27,7 @@ class ImportCsvTile extends ConsumerWidget {
               dimension: 20,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(Icons.chevron_right),
+          : const Icon(AppIcons.next),
       enabled: !busy,
       onTap: () => _import(context, ref),
     );

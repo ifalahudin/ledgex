@@ -10,7 +10,9 @@ import '../../../core/l10n/common_l10n.dart';
 import '../../../core/providers/selected_month_provider.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/month_range.dart';
+import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/app_wordmark.dart';
+import '../../../core/widgets/blur_app_bar.dart';
 import '../../../core/widgets/month_navigator.dart';
 import 'home_l10n.dart';
 import 'home_providers.dart';
@@ -46,56 +48,60 @@ class HomeScreen extends ConsumerWidget {
     }
 
     return _Shell(
-      child: ListView(
-        // Ruang bawah untuk FAB & floating nav bar (lihat AppShell).
-        padding: EdgeInsets.fromLTRB(
-          16,
-          0,
-          16,
-          MediaQuery.paddingOf(context).bottom + 88,
-        ),
-        children: [
-          MonthNavigator(
-            month: month,
-            onPrevious: monthNotifier.previous,
-            onNext: month == MonthRange.current() ? null : monthNotifier.next,
+      // Builder: padding atas harus dibaca dari dalam Scaffold supaya tinggi
+      // header (BlurAppBar) ikut terhitung.
+      child: Builder(
+        builder: (context) => ListView(
+          // Ruang bawah untuk FAB & floating nav bar (lihat AppShell).
+          padding: EdgeInsets.fromLTRB(
+            16,
+            MediaQuery.paddingOf(context).top,
+            16,
+            MediaQuery.paddingOf(context).bottom + 88,
           ),
-          const SizedBox(height: 4),
-          NetBalanceCard(summary: s),
-          const SizedBox(height: 12),
-          // Kartu budget hanya muncul jika bulan ini punya budget; error /
-          // loading-nya tidak menghalangi isi Beranda yang lain.
-          if (budget.value case final b? when !b.isEmpty) ...[
-            BudgetSnapshotCard(budget: b),
+          children: [
+            MonthNavigator(
+              month: month,
+              onPrevious: monthNotifier.previous,
+              onNext: month == MonthRange.current() ? null : monthNotifier.next,
+            ),
+            const SizedBox(height: 4),
+            NetBalanceCard(summary: s),
             const SizedBox(height: 12),
-          ],
-          if (previous.value case final p?)
-            if (AmountChange(current: s.expense, previous: p.expense)
-                case final change when !change.isEmpty) ...[
-              RecapSnapshotCard(
-                change: change,
-                previousLabel: DateFormatter.monthYear(month.previous.start),
-              ),
+            // Kartu budget hanya muncul jika bulan ini punya budget; error /
+            // loading-nya tidak menghalangi isi Beranda yang lain.
+            if (budget.value case final b? when !b.isEmpty) ...[
+              BudgetSnapshotCard(budget: b),
               const SizedBox(height: 12),
             ],
-          CategoryBreakdownCard(
-            title: l10n.expenseLabel,
-            totals: s.expenseByCategory,
-            total: s.expense,
-            color: finance.expense,
-            emptyText: l10n.noExpensesThisMonth,
-          ),
-          const SizedBox(height: 12),
-          CategoryBreakdownCard(
-            title: l10n.incomeLabel,
-            totals: s.incomeByCategory,
-            total: s.income,
-            color: finance.income,
-            emptyText: l10n.noIncomeThisMonth,
-          ),
-          const SizedBox(height: 12),
-          RecentTransactionsCard(transactions: r),
-        ],
+            if (previous.value case final p?)
+              if (AmountChange(current: s.expense, previous: p.expense)
+                  case final change when !change.isEmpty) ...[
+                RecapSnapshotCard(
+                  change: change,
+                  previousLabel: DateFormatter.monthYear(month.previous.start),
+                ),
+                const SizedBox(height: 12),
+              ],
+            CategoryBreakdownCard(
+              title: l10n.expenseLabel,
+              totals: s.expenseByCategory,
+              total: s.expense,
+              color: finance.expense,
+              emptyText: l10n.noExpensesThisMonth,
+            ),
+            const SizedBox(height: 12),
+            CategoryBreakdownCard(
+              title: l10n.incomeLabel,
+              totals: s.incomeByCategory,
+              total: s.income,
+              color: finance.income,
+              emptyText: l10n.noIncomeThisMonth,
+            ),
+            const SizedBox(height: 12),
+            RecentTransactionsCard(transactions: r),
+          ],
+        ),
       ),
     );
   }
@@ -109,13 +115,14 @@ class _Shell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: BlurAppBar(
         title: const AppWordmark(),
         centerTitle: true,
         actions: [
           IconButton(
             tooltip: context.l10n.settingsTooltip,
-            icon: const Icon(Icons.settings_outlined),
+            icon: const Icon(AppIcons.settings),
             onPressed: () => context.push(AppRoutes.settings),
           ),
           const SizedBox(width: 4),

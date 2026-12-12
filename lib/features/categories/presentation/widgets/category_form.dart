@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/domain/finance_enums.dart';
 import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/l10n/common_l10n.dart';
+import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../domain/category.dart';
 import '../categories_l10n.dart';
@@ -72,7 +73,12 @@ class _CategoryFormState extends State<CategoryForm> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          MediaQuery.paddingOf(context).top + 16,
+          16,
+          MediaQuery.paddingOf(context).bottom + 16,
+        ),
         children: [
           Center(child: CategoryIcon(_icon, size: 72)),
           const SizedBox(height: 24),
@@ -99,7 +105,7 @@ class _CategoryFormState extends State<CategoryForm> {
               decoration: InputDecoration(
                 labelText: l10n.categoryTypeLabel,
                 helperText: l10n.categoryTypeLocked,
-                prefixIcon: const Icon(Icons.lock_outline),
+                prefixIcon: const Icon(AppIcons.locked),
               ),
               child: Text(l10n.categoryType(_type)),
             )

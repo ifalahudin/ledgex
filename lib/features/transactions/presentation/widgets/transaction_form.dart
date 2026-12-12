@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/l10n/common_l10n.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/rupiah_input_formatter.dart';
+import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/category_picker.dart';
 import '../../../accounts/domain/account.dart';
 import '../../../categories/domain/category.dart';
@@ -157,7 +158,12 @@ class _TransactionFormState extends State<TransactionForm> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          MediaQuery.paddingOf(context).top + 16,
+          16,
+          MediaQuery.paddingOf(context).bottom + 16,
+        ),
         children: [
           TransactionTypeSelector(value: _type, onChanged: _setType),
           const SizedBox(height: 20),
@@ -233,7 +239,7 @@ class _TransactionFormState extends State<TransactionForm> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.noteLabel,
-              prefixIcon: const Icon(Icons.notes),
+              prefixIcon: const Icon(AppIcons.note),
             ),
           ),
           const SizedBox(height: 24),

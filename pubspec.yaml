@@ -48,7 +48,6 @@ dependencies:
   csv: ^8.1.0
   share_plus: ^13.3.1
   file_picker: ^13.6.1
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -118,3 +117,10 @@ flutter:
     - family: GoogleSansFlex
       fonts:
         - asset: assets/fonts/GoogleSansFlex.ttf
+    # Phosphor Icons (lisensi MIT: assets/fonts/phosphor/LICENSE.txt), lihat AppIcons.
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Regular.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Fill.ttf

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/app_icons.dart';
 import '../../../accounts/domain/account.dart';
 
 /// Dropdown pemilihan akun.
@@ -31,9 +32,10 @@ class AccountDropdown extends StatelessWidget {
       initialValue: current,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
+        prefixIcon: const Icon(AppIcons.accounts),
       ),
       borderRadius: BorderRadius.circular(16),
+      icon: const Icon(AppIcons.dropdown, size: 20),
       items: [
         for (final a in accounts)
           DropdownMenuItem(value: a.id, child: Text(a.name)),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/common_l10n.dart';
+import 'app_icons.dart';
 
 /// Dialog konfirmasi hapus: judul `Hapus "<itemName>"?` dengan tombol
 /// Batal / Hapus (merah).
@@ -34,7 +35,7 @@ class ConfirmDeleteDialog extends StatelessWidget {
     final l10n = context.l10n;
 
     return AlertDialog(
-      icon: const Icon(Icons.delete_outline),
+      icon: const Icon(AppIcons.delete),
       title: Text(l10n.deleteTitle(itemName)),
       content: Text(message),
       actions: [

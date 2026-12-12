@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/l10n/app_l10n.dart';
+import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/brand_logo.dart';
 import 'settings_l10n.dart';
 import 'settings_providers.dart';
@@ -64,17 +65,17 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
         extra: const LanguageSelector(),
       ),
       IntroPage(
-        icon: Icons.receipt_long,
+        icon: AppIcons.transactions,
         title: l10n.introRecordTitle,
         body: l10n.introRecordBody,
       ),
       IntroPage(
-        icon: Icons.savings,
+        icon: AppIcons.savings,
         title: l10n.introBudgetTitle,
         body: l10n.introBudgetBody,
       ),
       IntroPage(
-        icon: Icons.lock_outline,
+        icon: AppIcons.privacy,
         title: l10n.introPrivacyTitle,
         body: l10n.introPrivacyBody,
       ),

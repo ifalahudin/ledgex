@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_l10n.dart';
+import '../../../../core/widgets/app_icons.dart';
 import '../backup_providers.dart';
 import '../settings_l10n.dart';
 
@@ -15,7 +16,7 @@ class ExportCsvTile extends ConsumerWidget {
     final l10n = context.l10n;
 
     return ListTile(
-      leading: const Icon(Icons.file_download_outlined),
+      leading: const Icon(AppIcons.exportFile),
       title: Text(l10n.exportTitle),
       subtitle: Text(l10n.exportSubtitle),
       trailing: exporting
@@ -23,7 +24,7 @@ class ExportCsvTile extends ConsumerWidget {
               dimension: 20,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(Icons.chevron_right),
+          : const Icon(AppIcons.next),
       enabled: !exporting,
       onTap: () => _export(context, ref),
     );

@@ -6,6 +6,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/common_l10n.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/percent_formatter.dart';
+import 'app_icons.dart';
 
 /// Ikon panah + teks perubahan pengeluaran, misal
 /// "Naik Rp588.000 (+21%)" atau "Turun Rp120.000 (-12%)".
@@ -29,17 +30,17 @@ class AmountChangeLine extends StatelessWidget {
 
     final (icon, color, text) = switch (change.direction) {
       ChangeDirection.up => (
-        Icons.arrow_upward,
+        AppIcons.increase,
         context.financeColors.expense,
         l10n.changeUp(amount, percent),
       ),
       ChangeDirection.down => (
-        Icons.arrow_downward,
+        AppIcons.decrease,
         muted,
         l10n.changeDown(amount, percent),
       ),
       ChangeDirection.same => (
-        Icons.remove,
+        AppIcons.unchanged,
         muted,
         change.isEmpty ? l10n.noExpenses : l10n.changeSame(percent),
       ),

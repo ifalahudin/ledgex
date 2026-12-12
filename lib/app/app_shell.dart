@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_l10n.dart';
+import '../core/widgets/app_icons.dart';
 import '../features/categories/presentation/category_providers.dart';
 import 'router.dart';
+import 'theme/app_theme.dart';
 
 /// Kerangka utama dengan navigation bar melayang (floating) berbentuk pil.
 /// Setiap tab punya stack navigasinya sendiri.
@@ -17,8 +19,8 @@ import 'router.dart';
 ///   bawahnya (+ ruang untuk FAB).
 /// - Lebar nav bar **tetap** ([barWidth]): tidak ikut melebar saat window
 ///   diperlebar, tapi menyusut di layar yang lebih sempit.
-/// - Nav bar semi-transparan dengan blur ([_blurSigma]) pada konten di
-///   belakangnya (efek kaca buram).
+/// - Nav bar semi-transparan dengan blur (`AppTheme.glassBlurSigma`) pada
+///   konten di belakangnya (efek kaca buram), sama seperti `BlurAppBar`.
 /// - Nav bar hanya menampilkan ikon; nama tab menjadi tooltip & label
 ///   pembaca layar.
 /// - **FAB setiap tab didefinisikan di sini** (lihat [_fabFor]), bukan di
@@ -31,9 +33,6 @@ class AppShell extends ConsumerWidget {
 
   /// Lebar nav bar: lebar ponsel 412 dp dikurangi margin 48 di kiri-kanan.
   static const barWidth = 316.0;
-
-  /// Kekuatan blur di belakang nav bar (≈ 5 px).
-  static const _blurSigma = 5.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,7 +57,7 @@ class AppShell extends ConsumerWidget {
         (scheme.brightness == Brightness.light
                 ? scheme.surfaceContainerLowest
                 : scheme.surfaceContainerHigh)
-            .withValues(alpha: 0.72);
+            .withValues(alpha: AppTheme.glassOpacity);
 
     return DecoratedBox(
       decoration: ShapeDecoration(
@@ -74,7 +73,10 @@ class AppShell extends ConsumerWidget {
       child: ClipPath(
         clipper: const ShapeBorderClipper(shape: StadiumBorder()),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
+          filter: ImageFilter.blur(
+            sigmaX: AppTheme.glassBlurSigma,
+            sigmaY: AppTheme.glassBlurSigma,
+          ),
           child: Material(
             color: barColor,
             child: NavigationBar(
@@ -86,28 +88,28 @@ class AppShell extends ConsumerWidget {
               ),
               destinations: [
                 NavigationDestination(
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home),
+                  icon: const Icon(AppIcons.home),
+                  selectedIcon: const Icon(AppIcons.homeActive),
                   label: l10n.tabHome,
                 ),
                 NavigationDestination(
-                  icon: const Icon(Icons.receipt_long_outlined),
-                  selectedIcon: const Icon(Icons.receipt_long),
+                  icon: const Icon(AppIcons.transactions),
+                  selectedIcon: const Icon(AppIcons.transactionsActive),
                   label: l10n.tabTransactions,
                 ),
                 NavigationDestination(
-                  icon: const Icon(Icons.savings_outlined),
-                  selectedIcon: const Icon(Icons.savings),
+                  icon: const Icon(AppIcons.budget),
+                  selectedIcon: const Icon(AppIcons.budgetActive),
                   label: l10n.tabBudget,
                 ),
                 NavigationDestination(
-                  icon: const Icon(Icons.account_balance_wallet_outlined),
-                  selectedIcon: const Icon(Icons.account_balance_wallet),
+                  icon: const Icon(AppIcons.accounts),
+                  selectedIcon: const Icon(AppIcons.accountsActive),
                   label: l10n.tabAccounts,
                 ),
                 NavigationDestination(
-                  icon: const Icon(Icons.category_outlined),
-                  selectedIcon: const Icon(Icons.category),
+                  icon: const Icon(AppIcons.categories),
+                  selectedIcon: const Icon(AppIcons.categoriesActive),
                   label: l10n.tabCategories,
                 ),
               ],
@@ -128,7 +130,7 @@ class AppShell extends ConsumerWidget {
           key: ValueKey(key),
           tooltip: tooltip,
           onPressed: onTap,
-          child: const Icon(Icons.add),
+          child: const Icon(AppIcons.add),
         );
 
     // Beranda (0) sengaja tanpa FAB; transaksi ditambah dari tab Transaksi.

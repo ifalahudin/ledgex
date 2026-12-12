@@ -6,6 +6,7 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/month_range.dart';
 import '../../../../core/utils/rupiah_input_formatter.dart';
+import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/category_icon.dart';
 import '../../../../core/widgets/category_picker.dart';
 import '../../domain/budget.dart';
@@ -102,12 +103,17 @@ class _BudgetFormState extends State<BudgetForm> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          MediaQuery.paddingOf(context).top + 16,
+          16,
+          MediaQuery.paddingOf(context).bottom + 16,
+        ),
         children: [
           InputDecorator(
             decoration: InputDecoration(
               labelText: l10n.monthLabel,
-              prefixIcon: const Icon(Icons.calendar_month_outlined),
+              prefixIcon: const Icon(AppIcons.month),
             ),
             child: Text(DateFormatter.monthYear(widget.month.start)),
           ),
@@ -201,7 +207,7 @@ class _BudgetFormState extends State<BudgetForm> {
       decoration: InputDecoration(
         labelText: l10n.budgetFor,
         prefixIcon: isTotal
-            ? const Icon(Icons.savings_outlined)
+            ? const Icon(AppIcons.savings)
             : Padding(
                 padding: const EdgeInsets.all(8),
                 child: CategoryIcon(
@@ -209,7 +215,7 @@ class _BudgetFormState extends State<BudgetForm> {
                   size: 28,
                 ),
               ),
-        suffixIcon: const Icon(Icons.lock_outline),
+        suffixIcon: const Icon(AppIcons.locked),
       ),
       child: Text(
         isTotal ? l10n.allExpensesTotal : (initial.categoryName ?? '-'),
